@@ -37,9 +37,16 @@ Without these settings the site still works: requests are kept in the visitor's 
 ## Website studio
 Dashboard > **My websites** (`/app/sites`) or any template card opens the studio (`/studio/:id`): edit text on the page,
 replace pictures, change colours / fonts / corner roundness, add, move, hide or delete sections, preview on desktop,
-tablet and phone, undo / redo. Sites autosave to Firestore (`sites` collection, one owner per site). **Publish** lets the
-customer pick a new domain (availability hint) or enter one they own; the request lands in the CRM and the team inbox.
-Templates live in `src/studio/templates.js`.
+tablet and phone, undo / redo. Sites autosave to Firestore (`sites` collection, one owner per site).
+**Publish** puts the site live at once at `/s/<id>` (Firestore `published` collection, readable by anyone) and shows the
+link with Copy / WhatsApp / Email buttons. **Update live site** republishes, **Unpublish** takes it down. Connecting an own
+domain is optional and still sends a request to the CRM. After this update, paste `firestore.rules` into
+Firebase console > Firestore > Rules and Publish, or the `published` collection is blocked.
+Templates (12) live in `src/studio/templates.js`; their pictures are in `public/assets/studio/`.
+
+## Service page videos
+Every category has three short product videos in `public/assets/videos/svc/` (listed in `SERVICE_VIDEOS_BY_CAT`).
+They are drawn in `tools/media/svc-scenes.js` and rendered with `node tools/media/render-services.cjs` while `npm run dev` runs.
 
 ## What is new in this version
 - **Theme**: white page with a soft sky-blue / purple glow on the sides. Buttons are black or blue only. Hero content is centred.

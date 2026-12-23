@@ -7,6 +7,7 @@ import {PublicLayout,Protected} from './Shell';
 import Dashboard,{Discover} from './Dashboard';
 import Crm from './Crm';
 import Studio,{MySites,NewSite} from './studio/Studio';
+import Published from './studio/Published';
 import {useI18n} from './i18n';
 
 export default function App(){
@@ -23,6 +24,7 @@ export default function App(){
    <Route path="/privacy" element={<Legal title="Privacy Policy (Draft)" html={PRIVACY}/>}/><Route path="/terms" element={<Legal title="Terms & Conditions (Draft)" html={TERMS}/>}/>
    <Route path="*" element={<NotFound/>}/>
   </Route>
+  <Route path="/s/:id" element={<Published/>}/>
   <Route path="/studio/new/:k" element={<Protected><NewSite/></Protected>}/>
   <Route path="/studio/:id" element={<Protected><Studio/></Protected>}/>
   <Route path="/app" element={<Protected><Dashboard/></Protected>}>

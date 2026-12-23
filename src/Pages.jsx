@@ -1,10 +1,10 @@
 import {useEffect,useRef,useState} from 'react';
 import {Link,useNavigate,useParams,useLocation,useSearchParams} from 'react-router-dom';
-import {CATS,price,isCustom,pshort,hash} from './data';import {CFG,IMG,SERVICE_VIDEOS,SERVICE_VIDEOS_BY_CAT,ACADEMY} from './config';import {sendLead} from './backend';import {useAuth,OK,preview} from './auth';
+import {CATS,price,isCustom,pshort,hash} from './data';import {CFG,IMG,SERVICE_VIDEOS,SERVICE_VIDEOS_BY_CAT,ACADEMY,posterOf} from './config';import {sendLead} from './backend';import {useAuth,OK,preview} from './auth';
 import {useI18n} from './i18n';import {Reveal,Parallax,Marquee,Circles,PageProgress} from './fx';import {Art} from './Art';import {DemoPlayer} from './Media';
 import {ServiceSphere,DotNumber,Ribbons} from './motion';
 import {Testimonials} from './Testimonials';
-import {Hero,ImageRows,ServicesShowcase,Demos,ProductWeek,Domain,Process,TeamWords,Calculator,FAQ,Cta} from './Sections';
+import {Hero,ImageRows,ServicesShowcase,Demos,ProductWeek,Domain,TeamWords,Calculator,FAQ,Cta} from './Sections';
 export const useTitle=(t,d)=>useEffect(()=>{document.title=t;if(d)document.querySelector('meta[name=description]')?.setAttribute('content',d)},[t,d]);
 export const Card=({to,b,p,x,k,v,blank,cls=''})=><Link className={'card '+cls} to={to} {...(blank?{target:'_blank',rel:'noopener'}:{})}>{k!=null&&<div className="card-art"><Art k={k} v={v}/></div>}<div className="t"><b>{b}</b>{p&&<p>{p}</p>}{x&&<div className="pr">{x}</div>}</div></Link>;
 
@@ -86,32 +86,45 @@ export function Service({embedded}){
  useTitle(s?`${s.n} | ${c.n} | QYRIXX`:'Not found',s&&`${s.n} from QYRIXX. ${c.b}`);
  if(!s)return <NotFound/>;
  const cu=isCustom(ci,s.n),v=hash(s.slug,6),base=embedded?'/app':'';
- const pool=SERVICE_VIDEOS_BY_CAT[c.n]?.length?SERVICE_VIDEOS_BY_CAT[c.n]:SERVICE_VIDEOS,o=hash(s.slug,pool.length),vids=[0,1,2,3].map(i=>pool[(o+i)%pool.length]);
+ /* videos: this category's own clips first, then clips from the next categories, so nothing repeats on one page */
+ const own=SERVICE_VIDEOS_BY_CAT[c.n]||[],o=hash(s.slug,Math.max(1,own.length)),mine=own.map((_,i)=>own[(o+i)%own.length]);
+ const others=CATS.map((_,j)=>CATS[(ci+1+j)%CATS.length].n).flatMap(n=>SERVICE_VIDEOS_BY_CAT[n]||[]);
+ const vids=[...mine,...others,...SERVICE_VIDEOS].filter((x,i,a)=>a.indexOf(x)===i).slice(0,4);
+ /* each category gets its own page layout and accent colour */
+ const lay=['split','dark','stack','center'][ci%4],ac=['#116dff','#8b5cf6','#0ea5e9','#0f766e','#e11d48','#f59e0b','#2563eb','#16a34a','#c026d3'][ci%9];
+ const get=getList(ci),more=c.items.filter(x=>x!==s).slice(0,6);
  const book=()=>user?dlg.current.showModal():nav('/login',{state:{from:loc.pathname}});
  const send=async e=>{e.preventDefault();const em=(user.email||bm).trim();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return setBs({er:'Enter a valid email address so we can confirm your booking.'});
   setBs({busy:true});
   const r=await sendLead({type:'booking',name:user.displayName||em,email:em,phone:user.phoneNumber||'',category:c.n,service:s.n,date:dt,message:nt.trim(),uid:user.uid||''});
   setBs(r.ok?{done:true}:{er:r.error})};
- return <article className="svp">
+ const Hero=<header className="svp-hero"><Circles/><div className="w hero-in">
+   <div className="svp-t">
+    <div className="crumb"><Link to={base+'/services'}>{t('nav.services')}</Link> / <Link to={base+'/services/'+c.slug}>{catName(ci)}</Link> / {s.n}</div>
+    <span className="svp-k">{catName(ci)}</span>
+    <h1>{s.n}</h1><p className="lead">{c.b}</p>
+    <div className="row"><button className="pill" onClick={book}>{t('svcpage.book')}</button><Link className="pill bl" to="/contact" state={{cat:ci,svc:s.n}}>{cu?t('svcpage.custom'):t('svcpage.quote')}</Link></div>
+    <ul className="svp-facts"><li><b>{get.length}</b><span>{t('svcpage.get')}</span></li><li><b>{c.items.length}</b><span>{catName(ci)}</span></li><li><b>3</b><span>EN · தமிழ் · हिंदी</span></li></ul>
+   </div>
+   <Parallax speed={.1} className="svp-art"><div className={'hv'+(lay==='dark'?' tilt':'')}><div className="dpw"><DemoPlayer src={vids[0]} poster={posterOf(vids[0])} t={t}/></div></div></Parallax>
+  </div></header>;
+ const Get=<section className="sec"><div className="w"><Reveal className="sh"><h2>{t('svcpage.get')}</h2></Reveal>
+   {lay==='stack'||lay==='dark'?<ol className={'gets g-'+lay}>{get.map((x,i)=><Reveal as="li" key={x} delay={i*90} dir="up"><span className="gn">{String(i+1).padStart(2,'0')}</span><p>{x}</p></Reveal>)}</ol>
+   :<div className="get">{get.map((x,i)=><Reveal key={x} dir={i%2?'right':'left'} delay={i*80} className="get-i"><span className="gn">{i+1}</span><p>{x}</p></Reveal>)}</div>}</div></section>;
+ const Look=<section className="sec soft"><div className="w"><Reveal className="sh"><h2>{t('svcpage.look')}</h2></Reveal>
+   <div className={'look l-'+lay}>
+    {vids.slice(1).map((src,i)=><Parallax key={src} speed={[.14,-.05,.2][i]}><Reveal dir="zoom" delay={i*100}><div className="dpw"><DemoPlayer src={src} poster={posterOf(src)} t={t}/></div></Reveal></Parallax>)}
+   </div></div></section>;
+ const Price=<section className="sec tight"><div className="w narrow"><Reveal className="box"><b>{t('svcpage.price')}</b><ul><li>{t('svcpage.p1')}</li><li>{t('svcpage.p2')}</li><li>{t('svcpage.p3')}</li></ul></Reveal></div></section>;
+ return <article className={'svp v-'+lay} style={{'--ac':ac}}>
   <PageProgress/>
-  <header className="svp-hero"><Circles/><div className="w hero-in">
-   <div className="crumb"><Link to={base+'/services'}>{t('nav.services')}</Link> / <Link to={base+'/services/'+c.slug}>{catName(ci)}</Link> / {s.n}</div>
-   <h1>{s.n}</h1><p className="lead">{c.b}</p>
-      <div className="row ctr"><button className="pill" onClick={book}>{t('svcpage.book')}</button><Link className="pill bl" to="/contact" state={{cat:ci,svc:s.n}}>{cu?t('svcpage.custom'):t('svcpage.quote')}</Link></div>
-   <Parallax speed={.1} className="svp-art"><div className="hv"><div className="dpw"><DemoPlayer src={vids[0]} t={t}/></div></div></Parallax>
-  </div></header>
+  {Hero}
   <Ribbons words={c.items.map(x=>x.n)}/>
-  <section className="sec"><div className="w"><Reveal className="sh"><h2>{t('svcpage.get')}</h2></Reveal>
-   <div className="get">{getList(ci).map((x,i)=><Reveal key={x} dir={i%2?'right':'left'} delay={i*80} className="get-i"><span className="gn">{i+1}</span><p>{x}</p></Reveal>)}</div></div></section>
-  <section className="sec soft"><div className="w"><Reveal className="sh"><h2>{t('svcpage.look')}</h2></Reveal>
-   <div className="look">
-    {vids.slice(1).map((src,i)=><Parallax key={i} speed={[.14,-.05,.2][i]}><Reveal dir="zoom" delay={i*100}><div className="dpw"><DemoPlayer src={src} t={t}/></div></Reveal></Parallax>)}
-   </div></div></section>
-  <Process/>
-  <section className="sec tight"><div className="w narrow"><Reveal className="box"><b>{t('svcpage.price')}</b><ul><li>{t('svcpage.p1')}</li><li>{t('svcpage.p2')}</li><li>{t('svcpage.p3')}</li></ul></Reveal></div></section>
+  {lay==='center'?<>{Look}{Get}</>:<>{Get}{Look}</>}
+  {Price}
   <section className="sec"><div className="w"><Reveal className="sh"><h2>{t('svcpage.more',{c:catName(ci)})}</h2></Reveal>
-   <div className="cards">{c.items.filter(x=>x!==s).slice(0,6).map((x,i)=><Reveal key={x.slug} delay={(i%3)*70}><Card to={`${base}/services/${c.slug}/${x.slug}`} b={x.n} x={price(x)}/></Reveal>)}</div></div></section>
+   <div className="cards">{more.map((x,i)=><Reveal key={x.slug} delay={(i%3)*70}><Card to={`${base}/services/${c.slug}/${x.slug}`} b={x.n} x={price(x)}/></Reveal>)}</div></div></section>
   <dialog ref={dlg}><form id="bf" onSubmit={send}><h2 style={{fontSize:26}}>{t('svcpage.book')}: {s.n}</h2>
    <label htmlFor="dt">Preferred date (optional)</label><input id="dt" type="date" value={dt} onChange={e=>setDt(e.target.value)}/>
    <label htmlFor="nt">Notes</label><textarea id="nt" rows="3" value={nt} onChange={e=>setNt(e.target.value)}/>

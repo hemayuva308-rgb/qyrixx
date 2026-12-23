@@ -18,6 +18,7 @@ function E({v,p,as:Tag='span',className='',ph='Type here',multi,c}){
 }
 /* picture or placeholder */
 function Pic({src,p,c,className='',label='Picture'}){
+ if(!c.edit&&!src)return null;
  const inner=src?<img src={src} alt=""/>:<div className="qs-ph"><i/><i/>{Ic.img}<span>{c.edit?'Add picture':label}</span></div>;
  if(!c.edit)return <div className={'qs-pic '+className}>{inner}</div>;
  return <button type="button" className={'qs-pic qs-pick '+className} onClick={e=>{e.stopPropagation();c.image(p)}} aria-label={src?'Replace picture':'Add picture'}>{inner}<span className="qs-pick-l">{src?'Replace picture':'Add picture'}</span></button>;
@@ -25,7 +26,7 @@ function Pic({src,p,c,className='',label='Picture'}){
 const Btn=({v,p,c,alt})=>(v||c.edit)?<span className={'qs-btn'+(alt?' alt':'')}><E v={v} p={p} c={c} ph="Button text"/>{!alt&&Ic.arrow}</span>:null;
 
 const S={
- hero:(d,c)=><header className={'qs-hero l-'+(d.layout||'split')}>
+ hero:(d,c)=><header className={'qs-hero l-'+(d.layout||'split')+(!c.edit&&!d.image?' noimg':'')}>
   {d.layout==='cover'&&<Pic src={d.image} p={['image']} c={c} className="qs-cover" label="Cover picture"/>}
   <div className="qs-hero-t"><E v={d.kicker} p={['kicker']} c={c} className="qs-kick" ph="Small line above the title"/>
    <E as="h1" v={d.title} p={['title']} c={c} ph="Headline" multi/>
@@ -36,13 +37,13 @@ const S={
  features:(d,c)=><section className="qs-sec"><E as="h2" v={d.title} p={['title']} c={c} ph="Section title"/>
   <div className="qs-feat">{d.items.map((it,i)=><div key={i} className="qs-card"><b className="qs-num">{String(i+1).padStart(2,'0')}</b>
    <E as="h3" v={it.title} p={['items',i,'title']} c={c} ph="Title"/><E as="p" v={it.text} p={['items',i,'text']} c={c} ph="Description" multi/></div>)}</div></section>,
- about:(d,c)=><section className="qs-sec qs-about"><Pic src={d.image} p={['image']} c={c} label="About picture"/>
+ about:(d,c)=><section className={'qs-sec qs-about'+(!c.edit&&!d.image?' noimg':'')}><Pic src={d.image} p={['image']} c={c} label="About picture"/>
   <div><E as="h2" v={d.title} p={['title']} c={c} ph="Section title"/><E as="p" v={d.text} p={['text']} c={c} ph="Your story" multi/></div></section>,
  list:(d,c)=><section className="qs-sec"><E as="h2" v={d.title} p={['title']} c={c} ph="Section title"/>
   <div className="qs-list">{d.items.map((it,i)=><div key={i} className="qs-li"><div><E as="h3" v={it.name} p={['items',i,'name']} c={c} ph="Name"/><E as="p" v={it.text} p={['items',i,'text']} c={c} ph="Description" multi/></div>
    <E v={it.price} p={['items',i,'price']} c={c} className="qs-price" ph="Price"/></div>)}</div></section>,
- gallery:(d,c)=><section className="qs-sec"><E as="h2" v={d.title} p={['title']} c={c} ph="Section title"/>
-  <div className="qs-gal">{d.images.map((src,i)=><Pic key={i} src={src} p={['images',i]} c={c} label={'Picture '+(i+1)}/>)}</div></section>,
+ gallery:(d,c)=>(!c.edit&&!d.images.some(Boolean))?null:<section className="qs-sec"><E as="h2" v={d.title} p={['title']} c={c} ph="Section title"/>
+  <div className="qs-gal">{d.images.map((src,i)=>(!c.edit&&!src)?null:<Pic key={i} src={src} p={['images',i]} c={c} label={'Picture '+(i+1)}/>)}</div></section>,
  testimonial:(d,c)=><section className="qs-sec qs-quote"><span className="qs-qm" aria-hidden="true">“</span>
   <E as="blockquote" v={d.quote} p={['quote']} c={c} ph="What the customer said" multi/><E v={d.author} p={['author']} c={c} className="qs-auth" ph="Name"/></section>,
  cta:(d,c)=><section className="qs-sec"><div className="qs-band"><div><E as="h2" v={d.title} p={['title']} c={c} ph="Title"/><E as="p" v={d.text} p={['text']} c={c} ph="Description" multi/></div><Btn v={d.cta} p={['cta']} c={c}/></div></section>,

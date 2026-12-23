@@ -147,15 +147,6 @@ export function Domain(){
   </Reveal></div></section>;
 }
 
-/* ---------------- Process: cards stack on top of each other as you scroll ---------------- */
-export function Process({head=true}){
- const {t}=useI18n(),steps=t('proc');
- return <section id="process" className="sec"><div className="w">
-  {head&&<Head h={t('sec.process')} p={t('sec.processSub')}/>}
-  <ol className="stk">{steps.map(([h,p],i)=><li key={h} className="stk-c" style={{'--i':i}}><span className="stk-n">{String(i+1).padStart(2,'0')}</span><div><h3>{h}</h3><p>{p}</p></div></li>)}</ol>
- </div></section>;
-}
-
 export function TeamWords(){
  const {t}=useI18n();
  return <section className="sec tight"><Reveal className="w teamw"><p>{t('team.l')}</p><h2><WordSlider words={t('team.w')}/></h2></Reveal></section>;

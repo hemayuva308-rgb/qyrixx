@@ -47,7 +47,11 @@ export const DEMO_VIDEOS=[
    To give a category its own videos, put files in public/assets/videos/ and list them in SERVICE_VIDEOS_BY_CAT
    (key = category name from src/data.js), e.g. 'AI & Automation':['/assets/videos/ai1.mp4','/assets/videos/ai2.mp4']. */
 export const SERVICE_VIDEOS=['video1','video2','video3','video4','video5','intasia'].map(n=>`/assets/videos/${n}.mp4#t=0.1`);
-export const SERVICE_VIDEOS_BY_CAT={};
+/* Each category's own product videos (made with tools/media/render-services.cjs). Three per category. */
+const SVC=['website-development','ui-ux-and-branding','ai-and-automation','business-solutions','mobile-app-development','digital-marketing','hosting-and-cloud','support-and-maintenance','career-services'];
+const SVC_NAMES=['Website Development','UI/UX & Branding','AI & Automation','Business Solutions','Mobile App Development','Digital Marketing','Hosting & Cloud','Support & Maintenance','Career Services'];
+export const SERVICE_VIDEOS_BY_CAT=Object.fromEntries(SVC.map((k,i)=>[SVC_NAMES[i],[1,2,3].map(n=>`/assets/videos/svc/${k}-${n}.mp4`)]));
+export const posterOf=src=>src.includes('/videos/svc/')?src.replace(/\.mp4.*$/,'.jpg'):undefined;
 /* Optional picture for a demo card whose video is '' (same order as above), e.g. '/assets/img/school.jpg'.
    Left empty, the card shows the built-in animated demo of that kind of site. */
 export const DEMO_POSTERS=[];

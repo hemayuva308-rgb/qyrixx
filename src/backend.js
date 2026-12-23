@@ -64,3 +64,24 @@ export async function deleteSite(user,id){
  if(!cloud(user)){LS.set('qx-sites',LS.get('qx-sites',[]).filter(x=>x.id!==id));return}
  await deleteDoc(doc(db,'sites',id));
 }
+
+/* ---------- published websites (public, anyone with the link can open /s/<id>) ----------
+   Firestore collection `published`: a copy of the site made when the owner presses Publish.
+   Without Firebase (demo mode) the copy is kept in this browser only, so the link works only here. */
+const pubCopy=(user,site)=>({name:site.name,brand:site.brand||'',template:site.template||'',theme:site.theme,sections:site.sections.filter(s=>!s.hidden),siteId:site.id,ownerUid:user?.uid||'demo',publishedAt:new Date().toISOString()});
+export const siteLink=id=>`${location.origin}/s/${id}`;
+export async function publishSite(user,site){
+ const data=pubCopy(user,site);
+ if(JSON.stringify(data).length>950000)return {ok:false,error:'This website is too large to publish (pictures take too much space). Use fewer or smaller pictures.'};
+ if(!cloud(user)){const m=LS.get('qx-pub',{});m[site.id]=data;return LS.set('qx-pub',m)?{ok:true,url:siteLink(site.id),local:true}:{ok:false,error:'Browser storage is full.'}}
+ try{await setDoc(doc(db,'published',site.id),data);return {ok:true,url:siteLink(site.id)}}
+ catch(e){return {ok:false,error:'Could not publish: '+(e.code||e.message)}}
+}
+export async function unpublishSite(user,id){
+ if(!cloud(user)){const m=LS.get('qx-pub',{});delete m[id];LS.set('qx-pub',m);return {ok:true}}
+ try{await deleteDoc(doc(db,'published',id));return {ok:true}}catch(e){return {ok:false,error:'Could not unpublish: '+(e.code||e.message)}}
+}
+export async function loadPublished(id){
+ if(db){try{const d=await getDoc(doc(db,'published',id));if(d.exists())return d.data()}catch{}}
+ return LS.get('qx-pub',{})[id]||null;
+}

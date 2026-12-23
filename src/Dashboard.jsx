@@ -9,6 +9,8 @@ import {Reveal,Circles} from './fx';
 import {MockSite,DemoPlayer,Reel,Poster} from './Media';
 import {LangSwitch} from './Shell';
 import Chatbot,{openChat} from './Chatbot';
+import {TEMPLATES} from './studio/templates';
+import {TplThumb} from './studio/Studio';
 
 const Chev=()=><i className="arr" aria-hidden="true"/>;
 
@@ -93,7 +95,7 @@ export function Discover(){
    <Link className="pill wh" to="/contact">{t('dash.new')}</Link></section>
   <div className="dsh-in">
    <Row title={t('dash.templates')} right={<Link className="dr-l" to="/app/sites">My websites</Link>}>
-    <Scroller>{names.map((n,k)=><Link key={n} className="tpl" to={'/studio/new/'+k} title={'Edit the '+n+' template in the studio'}><span className="tpl-th static"><MockSite v={k}/></span><b>{n}</b></Link>)}</Scroller></Row>
+    <Scroller>{TEMPLATES.map((tp,k)=><Link key={tp.name} className="tpl" to={'/studio/new/'+k} title={'Edit the '+tp.name+' template in the studio'}><TplThumb k={k}/><span className="tpl-meta"><b>{tp.name}</b><small>{tp.brand}</small></span></Link>)}</Scroller></Row>
    <Row title={t('dash.videos')} right={<span className="dr-l">{names.length}</span>}><Reveal dir="zoom"><Videos/></Reveal></Row>
    <Row title={t('dash.reels')}>
     <Scroller>{reels.map((f,i)=><Link key={f.s.slug} to={svcLink(f)} className="reel-l"><Reel ci={f.ci} v={hash(f.s.slug,6)} name={f.s.n} price={pshort(f.s)}/></Link>)}</Scroller></Row>

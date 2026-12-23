@@ -3,9 +3,8 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {Link,useNavigate,useParams} from 'react-router-dom';
 import {useAuth} from '../auth';
-import {listSites,loadSite,saveSite,deleteSite,newSiteId,sendLead} from '../backend';
+import {listSites,loadSite,saveSite,deleteSite,newSiteId,sendLead,publishSite,unpublishSite,siteLink} from '../backend';
 import {lookup} from '../Sections';
-import {MockSite} from '../Media';
 import Site from './Site';
 import {TEMPLATES,FONTS,PALETTES,SECTION_TYPES,siteFromTemplate,newSection,dupSection} from './templates';
 import './studio.css';
@@ -13,7 +12,6 @@ import './studio.css';
 const DEVICES=[['desktop','Desktop',1280],['tablet','Tablet',820],['mobile','Phone',390]];
 const LABEL={kicker:'Small line above title',title:'Title',text:'Text',cta:'Main button',cta2:'Second button',quote:'Review',author:'Name',address:'Address',email:'Email',hours:'Opening hours',name:'Name',price:'Price'};
 const LONG=['text','quote'];
-const tplIndex=name=>Math.max(0,TEMPLATES.findIndex(t=>t.name===name));
 const setIn=(o,[k,...rest],v)=>{const c=Array.isArray(o)?[...o]:{...o};c[k]=rest.length?setIn(o[k],rest,v):v;return c};
 
 /* shrink a picture so it fits in the saved website (max 1400 px, JPEG) */
@@ -27,24 +25,37 @@ const I={back:'M15 5l-7 7 7 7',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',red
 const Svg=({d,s=18})=><svg viewBox="0 0 24 24" width={s} height={s} aria-hidden="true"><path d={d} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>;
 const IconBtn=({d,label,...p})=><button type="button" className="st-ib" aria-label={label} title={label} {...p}><Svg d={d}/></button>;
 
+/* a live, scaled-down render of a template or a saved site; it scrolls on hover. Rendered only when on screen. */
+export function TplThumb({k,site}){
+ const ref=useRef(null),inner=useRef(null),[on,setOn]=useState(false),[sc,setSc]=useState(.2);
+ useEffect(()=>{const el=ref.current;if(!el)return;
+  const io=new IntersectionObserver(([x])=>{if(x.isIntersecting){setOn(true);io.disconnect()}},{rootMargin:'200px'});io.observe(el);
+  const ro=new ResizeObserver(()=>setSc(el.clientWidth/1280));ro.observe(el);return()=>{io.disconnect();ro.disconnect()}},[]);
+ useEffect(()=>{if(!on||!inner.current||!ref.current)return;const t=setTimeout(()=>{const h=inner.current.scrollHeight*sc-ref.current.clientHeight;ref.current.style.setProperty('--scroll',Math.max(0,h)+'px')},600);return()=>clearTimeout(t)},[on,sc]);
+ const data=site||(on?siteFromTemplate(k):null);
+ return <span className="tpl-live" ref={ref} aria-hidden="true">{on&&data&&<span className="tpl-sc" ref={inner} style={{transform:`scale(${sc})`}}><Site site={data}/></span>}</span>;
+}
+
 /* ---------------- My websites (dashboard page) ---------------- */
 export function MySites(){
- const {user}=useAuth(),[sites,setSites]=useState(null),[er,setEr]=useState('');
+ const {user}=useAuth(),[sites,setSites]=useState(null),[er,setEr]=useState(''),[copied,setCopied]=useState('');
  useEffect(()=>{listSites(user).then(setSites).catch(e=>setEr('Could not load your websites: '+(e.code||e.message)))},[user]);
+ const copy=async id=>{try{await navigator.clipboard.writeText(siteLink(id));setCopied(id);setTimeout(()=>setCopied(''),1600)}catch{prompt('Copy this link:',siteLink(id))}};
  return <div className="dsh-in st-mine">
-  <h1>My websites</h1><p className="lead">Start from a template, edit everything in the studio, then publish it on your own domain.</p>
-  <h2 className="st-h2">Start from a template</h2>
-  <div className="st-tpls">{TEMPLATES.map((t,k)=><Link key={t.name} className="tpl" to={'/studio/new/'+k}><span className="tpl-th static"><MockSite v={k}/></span><b>{t.name}</b></Link>)}</div>
+  <h1>My websites</h1><p className="lead">Pick a template, edit everything in the studio, then publish it and share the link. No approval needed.</p>
   <h2 className="st-h2">Your websites</h2>
   {er&&<p className="er">{er}</p>}
   {sites===null&&!er&&<p className="lead">Loading…</p>}
-  {sites&&!sites.length&&<div className="box">No websites yet. Pick a template above to start.</div>}
+  {sites&&!sites.length&&<div className="box">No websites yet. Pick a template below to start.</div>}
   <div className="st-sites">{(sites||[]).map(s=><div key={s.id} className="st-site">
-   <Link to={'/studio/'+s.id} className="tpl-th static"><MockSite v={tplIndex(s.template)}/></Link>
-   <div className="st-site-t"><b>{s.name}</b><small>{s.template} · {s.status==='requested'?'Publish requested':'Draft'}{s.domain?' · '+s.domain:''}</small></div>
-   <div className="row"><Link className="pill sm" to={'/studio/'+s.id}>Open in studio</Link>
-    <button type="button" className="pill sm ol" onClick={async()=>{if(confirm(`Delete "${s.name}"? This cannot be undone.`)){await deleteSite(user,s.id);setSites(x=>x.filter(y=>y.id!==s.id))}}}>Delete</button></div>
+   <Link to={'/studio/'+s.id} aria-label={'Open '+s.name}><TplThumb site={s}/></Link>
+   <div className="st-site-t"><b>{s.name}</b><small><span className={'st-badge'+(s.status==='published'?' live':'')}>{s.status==='published'?'Live':'Draft'}</span> {s.template}{s.domain?' · '+s.domain:''}</small></div>
+   <div className="row"><Link className="pill sm" to={'/studio/'+s.id}>Edit</Link>
+    {s.status==='published'&&<><a className="pill sm ol" href={siteLink(s.id)} target="_blank" rel="noopener noreferrer">View ↗</a><button type="button" className="pill sm ol" onClick={()=>copy(s.id)}>{copied===s.id?'Copied ✓':'Copy link'}</button></>}
+    <button type="button" className="pill sm ol" onClick={async()=>{if(confirm(`Delete "${s.name}"? This cannot be undone.`)){await deleteSite(user,s.id);if(s.status==='published')await unpublishSite(user,s.id);setSites(x=>x.filter(y=>y.id!==s.id))}}}>Delete</button></div>
   </div>)}</div>
+  <h2 className="st-h2">Start from a template <small className="mut">{TEMPLATES.length} designs</small></h2>
+  <div className="st-tpls">{TEMPLATES.map((t,k)=><Link key={t.name} className="tpl" to={'/studio/new/'+k}><TplThumb k={k}/><span className="tpl-meta"><b>{t.name}</b><small>{t.brand}</small></span></Link>)}</div>
  </div>;
 }
 
@@ -85,27 +96,54 @@ function Inspector({s,onField,onPick,act,first,last}){
  </div>;
 }
 
-/* ---------------- publish & domain ---------------- */
+/* ---------------- publish (instant, with a link to share) & optional own domain ---------------- */
 const TLDS=['in','com','co.in','store','tech','net'];
-function Publish({site,user,onClose,onDone}){
- const [step,setStep]=useState(1),[mode,setMode]=useState('new'),[nm,setNm]=useState((site.brand||site.name).toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,40)),[tld,setTld]=useState('in'),
+function ShareLink({url,name}){
+ const [copied,setCopied]=useState(false);
+ const copy=async()=>{try{await navigator.clipboard.writeText(url)}catch{const i=document.createElement('input');i.value=url;document.body.append(i);i.select();document.execCommand('copy');i.remove()}setCopied(true);setTimeout(()=>setCopied(false),1800)};
+ const msg=encodeURIComponent(`${name}: ${url}`);
+ return <div className="st-share">
+  <div className="st-link"><input readOnly value={url} aria-label="Website link" onFocus={e=>e.target.select()}/><button type="button" className="pill sm" onClick={copy}>{copied?'Copied ✓':'Copy link'}</button></div>
+  <div className="row">
+   <a className="pill sm ol" href={url} target="_blank" rel="noopener noreferrer">Open website ↗</a>
+   <a className="pill sm ol" href={'https://wa.me/?text='+msg} target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
+   <a className="pill sm ol" href={'mailto:?subject='+encodeURIComponent(name)+'&body='+msg}>Email</a>
+   {typeof navigator!=='undefined'&&navigator.share&&<button type="button" className="pill sm ol" onClick={()=>navigator.share({title:name,url}).catch(()=>{})}>More…</button>}
+  </div></div>;
+}
+function Publish({site,user,onClose,onPublished,onUnpublished,onDomain}){
+ const live=site.status==='published';
+ const [step,setStep]=useState(live?'live':'go'),[busy,setBusy]=useState(false),[er,setEr]=useState(''),[local,setLocal]=useState(false);
+ const [mode,setMode]=useState('new'),[nm,setNm]=useState((site.brand||site.name).toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,40)),[tld,setTld]=useState('in'),
   [own,setOwn]=useState(''),[chk,setChk]=useState(null),[name,setName]=useState(user?.displayName||''),[email,setEmail]=useState(user?.email||''),[note,setNote]=useState(''),[st,setSt]=useState({});
+ const url=siteLink(site.id);
+ const go=async()=>{setBusy(true);setEr('');const r=await publishSite(user,site);setBusy(false);if(!r.ok)return setEr(r.error);setLocal(!!r.local);onPublished();setStep('live')};
+ const down=async()=>{if(!confirm('Take this website offline? The link will stop working until you publish again.'))return;setBusy(true);const r=await unpublishSite(user,site.id);setBusy(false);if(!r.ok)return setEr(r.error);onUnpublished();setStep('go')};
  const domain=mode==='new'?(nm?`${nm}.${tld}`:''):own.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/.*$/,'');
  const check=async()=>{if(!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(nm))return setChk({er:'Use letters, numbers and dashes only.'});setChk({busy:true});const r=await lookup(domain);setChk({r})};
  const okDomain=/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(domain);
  const submit=async e=>{e.preventDefault();
   if(!name.trim())return setSt({er:'Enter your name.'});if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))return setSt({er:'Enter a valid email address.'});
   setSt({busy:true});
-  const r=await sendLead({type:'site',name:name.trim(),email:email.trim(),domain,siteId:site.id,siteName:site.name,template:site.template,message:`${mode==='new'?'New domain':'Customer already owns the domain'}: ${domain}${note.trim()?'\n\n'+note.trim():''}`,uid:user?.uid||''});
+  const r=await sendLead({type:'site',name:name.trim(),email:email.trim(),domain,siteId:site.id,siteName:site.name,template:site.template,message:`Connect a domain to the live website ${url}\n${mode==='new'?'New domain':'Customer already owns the domain'}: ${domain}${note.trim()?'\n\n'+note.trim():''}`,uid:user?.uid||''});
   if(!r.ok)return setSt({er:r.error});
-  setSt({});setStep(4);onDone(domain)};
+  setSt({});setStep('sent');onDomain(domain)};
+ const title={go:'Publish your website',live:'Your website is live',domain:'Use your own domain',details:'Use your own domain',sent:'Request sent'}[step];
  return <div className="st-modal" role="dialog" aria-modal="true" aria-labelledby="pub-h"><div className="st-modal-in">
-  <div className="st-modal-h"><h2 id="pub-h">{step===4?'Request sent':'Publish your website'}</h2><IconBtn d={I.x} label="Close" onClick={onClose}/></div>
-  {step<4&&<ol className="st-steps">{['Website','Domain','Your details'].map((x,i)=><li key={x} className={step===i+1?'on':step>i+1?'done':''}>{x}</li>)}</ol>}
-  {step===1&&<div className="st-pb"><p>Your website <b>{site.name}</b> is saved. Next, choose the address people will type to visit it.</p>
-   <ul className="st-check"><li>Check every page on the Phone view before publishing.</li><li>Replace sample text and add your own pictures.</li><li>Our team checks the site, connects the domain and sets up SSL for you.</li></ul>
-   <div className="row"><button type="button" className="pill" onClick={()=>setStep(2)}>Choose a domain</button><button type="button" className="pill ol" onClick={onClose}>Keep editing</button></div></div>}
-  {step===2&&<div className="st-pb">
+  <div className="st-modal-h"><h2 id="pub-h">{title}</h2><IconBtn d={I.x} label="Close" onClick={onClose}/></div>
+  {step==='go'&&<div className="st-pb"><p>Publish <b>{site.name}</b> now. It goes live straight away at its own link, which you can send to anyone.</p>
+   <ul className="st-check"><li>Check the Phone view first.</li><li>Replace sample text and pictures with your own.</li><li>After publishing, changes go live when you press <b>Update live site</b>.</li></ul>
+   {er&&<p className="er" role="alert">{er}</p>}
+   <div className="row"><button type="button" className="pill" onClick={go} disabled={busy}>{busy?'Publishing…':'Publish now'}</button><button type="button" className="pill ol" onClick={onClose}>Keep editing</button></div></div>}
+  {step==='live'&&<div className="st-pb"><p className="ok st-live"><i/> {site.name} is live. Send this link to anyone:</p>
+   <ShareLink url={url} name={site.brand||site.name}/>
+   {local&&<p className="st-note">Preview mode: this link opens only in this browser. Once Firebase is set up for the site, the link works for everyone.</p>}
+   {site.domain&&<p className="st-note">Own domain requested: <b>{site.domain}</b>. We will email you when it is connected.</p>}
+   {er&&<p className="er" role="alert">{er}</p>}
+   <div className="row"><button type="button" className="pill" onClick={go} disabled={busy}>{busy?'Updating…':'Update live site'}</button>
+    <button type="button" className="pill ol" onClick={()=>setStep('domain')}>Use my own domain</button>
+    <button type="button" className="pill ol st-danger" onClick={down} disabled={busy}>Unpublish</button></div></div>}
+  {step==='domain'&&<div className="st-pb"><p>Optional: show this website on a domain like <b>yourbusiness.in</b>. Your free link keeps working.</p>
    <div className="st-seg" role="radiogroup" aria-label="Domain option">
     <button type="button" role="radio" aria-checked={mode==='new'} className={mode==='new'?'on':''} onClick={()=>setMode('new')}>Get a new domain</button>
     <button type="button" role="radio" aria-checked={mode==='own'} className={mode==='own'?'on':''} onClick={()=>setMode('own')}>I already have one</button></div>
@@ -117,16 +155,16 @@ function Publish({site,user,onClose,onDone}){
     <p className="st-note">The availability check is a hint. We confirm with the registrar before buying. The domain is registered in your name.</p></>
    :<><label className="st-f"><span>Your domain</span><input value={own} onChange={e=>setOwn(e.target.value)} placeholder="yourbusiness.in"/></label>
     <p className="st-note">We send you the DNS records to add at your registrar, or set them up with you.</p></>}
-   <div className="row"><button type="button" className="pill" disabled={!okDomain||(mode==='new'&&chk?.r==='taken')} onClick={()=>setStep(3)}>Continue</button><button type="button" className="pill ol" onClick={()=>setStep(1)}>Back</button></div></div>}
-  {step===3&&<form className="st-pb" onSubmit={submit} noValidate>
-   <p>We will publish <b>{site.name}</b> on <b>{domain}</b> and email you when it is live.</p>
+   <div className="row"><button type="button" className="pill" disabled={!okDomain||(mode==='new'&&chk?.r==='taken')} onClick={()=>setStep('details')}>Continue</button><button type="button" className="pill ol" onClick={()=>setStep('live')}>Back</button></div></div>}
+  {step==='details'&&<form className="st-pb" onSubmit={submit} noValidate>
+   <p>We will connect <b>{domain}</b> to your live website and email you when it is done.</p>
    <label className="st-f"><span>Your name *</span><input value={name} onChange={e=>setName(e.target.value)} autoComplete="name"/></label>
    <label className="st-f"><span>Email address *</span><input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email"/></label>
    <label className="st-f"><span>Anything we should know? (optional)</span><textarea rows="3" value={note} onChange={e=>setNote(e.target.value)}/></label>
    <p className="er" role="alert">{st.er}</p>
-   <div className="row"><button type="submit" className="pill" disabled={st.busy}>{st.busy?'Sending…':'Send publish request'}</button><button type="button" className="pill ol" onClick={()=>setStep(2)}>Back</button></div></form>}
-  {step===4&&<div className="st-pb"><p className="ok">Thank you. Our team has your request for <b>{domain}</b>.</p><p>We will check the website, set up the domain and SSL, and email <b>{email}</b> with the next steps. You can keep editing; we publish the latest saved version.</p>
-   <div className="row"><button type="button" className="pill" onClick={onClose}>Done</button></div></div>}
+   <div className="row"><button type="submit" className="pill" disabled={st.busy}>{st.busy?'Sending…':'Send domain request'}</button><button type="button" className="pill ol" onClick={()=>setStep('domain')}>Back</button></div></form>}
+  {step==='sent'&&<div className="st-pb"><p className="ok">Thank you. We have your request for <b>{domain}</b>.</p><p>Your website is already live at its link. We will email <b>{email}</b> once the domain is connected.</p>
+   <div className="row"><button type="button" className="pill" onClick={()=>setStep('live')}>Back to sharing</button><button type="button" className="pill ol" onClick={onClose}>Done</button></div></div>}
  </div></div>;
 }
 
@@ -173,7 +211,7 @@ export default function Studio(){
    <div className="st-seg st-dev" role="radiogroup" aria-label="Preview size">{DEVICES.map(([k,n])=><button key={k} type="button" role="radio" aria-checked={dev===k} className={dev===k?'on':''} onClick={()=>setDev(k)}>{n}</button>)}</div>
    <IconBtn d={I.undo} label="Undo" onClick={undo} disabled={!past.current.length}/><IconBtn d={I.redo} label="Redo" onClick={redo} disabled={!future.current.length}/>
    <button type="button" className="pill sm ol st-prev" onClick={()=>{setPreview(p=>!p);setSel(null)}}>{preview?'Back to editing':'Preview'}</button>
-   <button type="button" className="pill sm st-pub" onClick={()=>setPub(true)}>{site.status==='requested'?'Publish again':'Publish'}</button>
+   <button type="button" className="pill sm st-pub" onClick={()=>setPub(true)}>{site.status==='published'?'Live · Share':'Publish'}</button>
   </header>
   {!preview&&<div className="st-mtabs"><button type="button" className={panel==='left'?'on':''} onClick={()=>setPanel(panel==='left'?'':'left')}><Svg d={I.layers}/>Sections &amp; design</button>
    <button type="button" className={panel==='edit'?'on':''} disabled={!cur} onClick={()=>setPanel(panel==='edit'?'':'edit')}><Svg d={I.brush}/>Edit section</button></div>}
@@ -207,6 +245,6 @@ export default function Studio(){
    </aside>}
   </div>
   <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile}/>
-  {pub&&<Publish site={site} user={user} onClose={()=>setPub(false)} onDone={domain=>change(s=>({...s,status:'requested',domain}))}/>}
+  {pub&&<Publish site={site} user={user} onClose={()=>setPub(false)} onPublished={()=>setSite(s=>({...s,status:'published',publishedAt:new Date().toISOString()}))} onUnpublished={()=>setSite(s=>({...s,status:'draft'}))} onDomain={domain=>setSite(s=>({...s,domain}))}/>}
  </div>;
 }

@@ -179,22 +179,3 @@ export function Cursor(){
  return <div className="cur-q" ref={el} aria-hidden="true"><img src="/assets/logo.svg" alt=""/></div>;
 }
 
-/* ---------- 8. Floating pill that jumps to home page sections and lights up the one on screen ---------- */
-const NAV_IDS=['services','demos','product','process','reviews','faq'];
-export function SectionNav(){
- const T=useL(),{t}=useI18n(),[show,setShow]=useState(false),[act,setAct]=useState(-1),[have,setHave]=useState(NAV_IDS);
- useEffect(()=>{
-  setHave(NAV_IDS.filter(id=>document.getElementById(id)));
-  let raf=0;const upd=()=>{raf=0;const y=innerHeight*.4;let a=-1;
-   NAV_IDS.forEach((id,i)=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<y)a=i});
-   const f=document.querySelector('footer'),nearEnd=f&&f.getBoundingClientRect().top<innerHeight*.9;
-   setAct(a);setShow(scrollY>innerHeight*.7&&!nearEnd)};
-  const on=()=>{if(!raf)raf=requestAnimationFrame(upd)};upd();addEventListener('scroll',on,{passive:true});addEventListener('resize',on);
-  return()=>{removeEventListener('scroll',on);removeEventListener('resize',on);cancelAnimationFrame(raf)}},[]);
- const go=id=>document.getElementById(id)?.scrollIntoView({behavior:reduce()?'auto':'smooth'});
- return <nav className={'snav'+(show?' on':'')} aria-label="Sections" aria-hidden={!show}>
-  <button type="button" className="snav-top" onClick={()=>scrollTo({top:0,behavior:reduce()?'auto':'smooth'})} aria-label={T.top} tabIndex={show?0:-1}>↑</button>
-  {NAV_IDS.map((id,i)=>have.includes(id)?<button key={id} type="button" className={i===act?'on':''} onClick={()=>go(id)} tabIndex={show?0:-1}>{T.nav[i]}</button>:null)}
-  <Link className="snav-cta" to="/contact" tabIndex={show?0:-1}>{t('nav.start')} →</Link>
- </nav>;
-}
