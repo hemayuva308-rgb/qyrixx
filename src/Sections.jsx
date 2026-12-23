@@ -7,6 +7,7 @@ import {Reveal,Parallax,WordSlider,useScrollProgress,reduce} from './fx';
 import {DemoPlayer,Coverflow} from './Media';
 import {Art} from './Art';
 import {openChat} from './Chatbot';
+import {SplitHeadline,TiltOnScroll} from './motion';
 
 const Head=({h,p,id})=><Reveal className="sh"><h2 id={id}>{h}</h2>{p&&<p className="lead">{p}</p>}</Reveal>;
 
@@ -26,8 +27,8 @@ function AskBar(){
 function HeroStage(){
  const {t}=useI18n();
  return <div className="stage">
-  <Parallax speed={.04} className="st-main"><div className="st-frame"><div className="st-bar"><i/><i/><i/></div>
-   <DemoPlayer v={4} src={HERO_VIDEO||undefined} poster={HERO_POSTER} controls={!!HERO_VIDEO} t={t}/></div></Parallax>
+  <Parallax speed={.04} className="st-main"><TiltOnScroll><div className="st-frame"><div className="st-bar"><i/><i/><i/></div>
+   <DemoPlayer v={4} src={HERO_VIDEO||undefined} poster={HERO_POSTER} controls={!!HERO_VIDEO} t={t}/></div></TiltOnScroll></Parallax>
  </div>;
 }
 
@@ -35,7 +36,7 @@ export function Hero(){
  const {t}=useI18n(),heads=t('hero.h'),[i,setI]=useState(0),[out,setOut]=useState(false);
  useEffect(()=>{if(reduce())return;let a;const x=setInterval(()=>{setOut(true);a=setTimeout(()=>{setI(n=>(n+1)%heads.length);setOut(false)},450)},5200);return()=>{clearInterval(x);clearTimeout(a)}},[heads.length]);
  return <section className="hero"><div className="w hero-in">
-  <h1 className={'rot'+(out?' out':'')}>{heads[i%heads.length]}</h1>
+  <SplitHeadline key={i} text={heads[i%heads.length]} className={'rot'+(out?' out':'')}/>
   <AskBar/>
   <HeroStage/>
  </div></section>;

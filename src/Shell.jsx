@@ -5,6 +5,7 @@ import {CFG,IMG} from './config';
 import {useAuth} from './auth';
 import {useI18n,LANGS} from './i18n';
 import Chatbot from './Chatbot';
+import {ParticleBrand,Cursor} from './motion';
 
 /* ---------- language switch (used on the website and in the dashboard) ---------- */
 export function LangSwitch({dark}){
@@ -64,11 +65,12 @@ function Footer(){
   <div><h6>{t('nav.contact')}</h6><Link to="/contact">{t('hero.start')}</Link><a href={'mailto:'+CFG.email}>{CFG.email}</a>
    {Object.entries(CFG.social).filter(([,u])=>u).map(([k,u])=><a key={k} href={u} target="_blank" rel="noopener noreferrer">{k}</a>)}
    <Link to="/privacy">{t('foot.priv')}</Link><Link to="/terms">{t('foot.terms')}</Link></div></div>
+  <ParticleBrand/>
   <p className="cp">© {new Date().getFullYear()} QYRIXX. {t('foot.rights')}</p></div></footer>;
 }
 
 export function PublicLayout(){
- return <><Header/><main><Outlet/></main><Footer/><Chatbot/></>;
+ return <><Header/><main><Outlet/></main><Footer/><Chatbot/><Cursor/></>;
 }
 
 export function Protected({children}){
