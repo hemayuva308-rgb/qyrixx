@@ -3,13 +3,14 @@ import {Link,useNavigate,useParams,useLocation,useSearchParams} from 'react-rout
 import {CATS,price,isCustom,pshort,hash} from './data';import {CFG,IMG,SERVICE_VIDEOS,SERVICE_VIDEOS_BY_CAT} from './config';import {sendLead} from './backend';import {useAuth,OK,preview} from './auth';
 import {useI18n} from './i18n';import {Reveal,Parallax,Marquee,Circles,PageProgress} from './fx';import {Art} from './Art';import {DemoPlayer} from './Media';
 import {ServiceSphere,DotNumber,Ribbons,SectionNav} from './motion';
+import {Testimonials} from './Testimonials';
 import {Hero,ImageRows,ServicesShowcase,Demos,ProductWeek,Domain,Process,TeamWords,Calculator,FAQ,Cta} from './Sections';
 export const useTitle=(t,d)=>useEffect(()=>{document.title=t;if(d)document.querySelector('meta[name=description]')?.setAttribute('content',d)},[t,d]);
 export const Card=({to,b,p,x,k,v,blank,cls=''})=><Link className={'card '+cls} to={to} {...(blank?{target:'_blank',rel:'noopener'}:{})}>{k!=null&&<div className="card-art"><Art k={k} v={v}/></div>}<div className="t"><b>{b}</b>{p&&<p>{p}</p>}{x&&<div className="pr">{x}</div>}</div></Link>;
 
 export function Home(){
  useTitle('QYRIXX | Build • Innovate • Grow','QYRIXX digital agency in Chennai: websites, software, mobile apps, UI/UX, AI automation, cloud and digital marketing.');
- return <><Hero/><ImageRows/><ServicesShowcase/><ServiceSphere/><Demos/><ProductWeek/><DotNumber/><Domain/><Process/><Ribbons/><TeamWords/><FAQ/><Cta/><SectionNav/></>;
+ return <><Hero/><ImageRows/><ServicesShowcase/><ServiceSphere/><Demos/><ProductWeek/><DotNumber/><Domain/><Process/><Ribbons/><TeamWords/><Testimonials/><FAQ/><Cta/><SectionNav/></>;
 }
 
 /* Pricing page: a calculator. This is the only place prices are shown. */

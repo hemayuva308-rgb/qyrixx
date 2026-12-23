@@ -76,3 +76,28 @@ export const REELS=['Logo Design','Static Website','AI Chatbot Development','SEO
 export const POSTERS=['Website Development','UI/UX & Branding','AI & Automation','Business Solutions','Mobile App Development','Digital Marketing','Hosting & Cloud','Support & Maintenance','Career Services'];
 export const weekOfYear=(d=new Date())=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)};
 export const daysToMonday=(d=new Date())=>{const n=d.getDay()||7;return 8-n};
+/* ===== TESTIMONIALS (homepage "What clients say") =====
+   The entries below are SAMPLES written to show the layout. They are not real clients.
+   Entries with sample:true are shown in `npm run dev` and on Vercel preview links, but are HIDDEN on the live site.
+   To publish a review: replace the text with a real client's words (with their permission), then set sample:false.
+   cat = category name exactly as in src/data.js. hl = a phrase from the quote to highlight (optional). */
+export const TESTIMONIALS=[
+ {sample:true,name:'Priya Raghavan',role:'Founder',org:'Saffron Kitchen, Chennai',cat:'Website Development',svc:'Business Website',stars:5,featured:true,
+  q:'We had been putting off a website for two years. QYRIXX shared a written scope on day one, kept us posted every week, and the site went live before our Pongal menu launch. Online table bookings now come in every evening.',hl:'went live before our Pongal menu launch'},
+ {sample:true,name:'Dr. Arvind Kumar',role:'Director',org:'CareWell Clinic, Coimbatore',cat:'Business Solutions',svc:'Appointment Management',stars:5,
+  q:'Our front desk used to juggle a notebook and three WhatsApp groups. The appointment system is simple enough that our receptionist learnt it in an afternoon, and patients get reminders automatically.',hl:'learnt it in an afternoon'},
+ {sample:true,name:'Meera Iyer',role:'Co-founder',org:'Atelier Threads',cat:'Website Development',svc:'E-commerce Website',stars:5,
+  q:'They understood that a boutique store needs to feel like the shop itself. Product pages load fast on mobile, and payments and shipping just work.',hl:'feel like the shop itself'},
+ {sample:true,name:'Karthik Subramanian',role:'Operations Head',org:'Haven Realty',cat:'AI & Automation',svc:'WhatsApp Automation',stars:5,
+  q:'Every enquiry from our ads now gets a WhatsApp reply in seconds with the brochure and site-visit slots. My team only talks to people who are actually interested.',hl:'a WhatsApp reply in seconds'},
+ {sample:true,name:'Fathima Nasreen',role:'Founder',org:'Bright Minds Tuition',cat:'Business Solutions',svc:'Tuition Management System',stars:4,
+  q:'Fee tracking, attendance and parent updates are in one place now. There were a few small changes after launch and they handled each one quickly.',hl:'in one place now'},
+ {sample:true,name:'Rahul Menon',role:'Product Manager',org:'Orbit Logistics',cat:'Mobile App Development',svc:'Logistics App',stars:5,
+  q:'The driver app had to work on low-end Android phones with patchy network. QYRIXX tested it on the phones our drivers actually use before handover.',hl:'tested it on the phones our drivers actually use'},
+ {sample:true,name:'Sneha Varghese',role:'Marketing Lead',org:'Folio Studio',cat:'UI/UX & Branding',svc:'Brand Identity Kit',stars:5,
+  q:'We came in with a vague mood board. We left with a logo, colours, type and social templates our whole team can use without asking a designer.',hl:'our whole team can use'},
+ {sample:true,name:'Vignesh Balaji',role:'Owner',org:'VB Motors',cat:'Digital Marketing',svc:'SEO Services',stars:4,
+  q:'Clear monthly reports in plain language, and no promises of overnight rankings. Calls from Google search have gone up steadily since we started.',hl:'no promises of overnight rankings'},
+ {sample:true,name:'Anitha Joseph',role:'IT Manager',org:'Springdale School',cat:'Hosting & Cloud',svc:'Cloud Migration',stars:5,
+  q:'They moved our school portal to the cloud over a weekend with backups in place. Parents did not notice a thing, which is exactly what we wanted.',hl:'Parents did not notice a thing'}];
+export const SHOW_SAMPLE_TESTIMONIALS=__DEPLOY_ENV__!=='production';

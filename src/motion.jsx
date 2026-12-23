@@ -8,11 +8,11 @@ import {reduce,Counter} from './fx';
    people who ask their device for reduced motion, and the pointer effects only run with a mouse. */
 
 const L={
- en:{nav:['Services','Demos','Product','Process','FAQ'],sphT:'Everything you need,',sphT2:'under one roof.',sphP:'Drag the sphere or tap any service to open it.',
+ en:{nav:['Services','Demos','Product','Process','Reviews','FAQ'],sphT:'Everything you need,',sphT2:'under one roof.',sphP:'Drag the sphere or tap any service to open it.',
   cats:'Categories',svcs:'Services',langs:'Languages',dotL:'services, one team in Chennai',top:'Back to top'},
- ta:{nav:['சேவைகள்','டெமோ','தயாரிப்பு','செயல்முறை','கேள்விகள்'],sphT:'உங்களுக்குத் தேவையானது எல்லாம்,',sphT2:'ஒரே இடத்தில்.',sphP:'கோளத்தை இழுங்கள் அல்லது எந்த சேவையையும் தொட்டுத் திறக்கவும்.',
+ ta:{nav:['சேவைகள்','டெமோ','தயாரிப்பு','செயல்முறை','மதிப்புரைகள்','கேள்விகள்'],sphT:'உங்களுக்குத் தேவையானது எல்லாம்,',sphT2:'ஒரே இடத்தில்.',sphP:'கோளத்தை இழுங்கள் அல்லது எந்த சேவையையும் தொட்டுத் திறக்கவும்.',
   cats:'பிரிவுகள்',svcs:'சேவைகள்',langs:'மொழிகள்',dotL:'சேவைகள், சென்னையில் ஒரே குழு',top:'மேலே செல்'},
- hi:{nav:['सेवाएँ','डेमो','प्रोडक्ट','प्रक्रिया','सवाल'],sphT:'जो कुछ चाहिए,',sphT2:'सब एक जगह।',sphP:'गोले को खींचें या किसी सेवा पर टैप करके खोलें।',
+ hi:{nav:['सेवाएँ','डेमो','प्रोडक्ट','प्रक्रिया','रिव्यू','सवाल'],sphT:'जो कुछ चाहिए,',sphT2:'सब एक जगह।',sphP:'गोले को खींचें या किसी सेवा पर टैप करके खोलें।',
   cats:'श्रेणियाँ',svcs:'सेवाएँ',langs:'भाषाएँ',dotL:'सेवाएँ, चेन्नई में एक टीम',top:'ऊपर जाएँ'}};
 export const useL=()=>{const {lang}=useI18n();return L[lang]||L.en};
 const fine=()=>typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches;
@@ -167,10 +167,11 @@ export function Cursor(){
 }
 
 /* ---------- 8. Floating pill that jumps to home page sections and lights up the one on screen ---------- */
-const NAV_IDS=['services','demos','product','process','faq'];
+const NAV_IDS=['services','demos','product','process','reviews','faq'];
 export function SectionNav(){
- const T=useL(),{t}=useI18n(),[show,setShow]=useState(false),[act,setAct]=useState(-1);
+ const T=useL(),{t}=useI18n(),[show,setShow]=useState(false),[act,setAct]=useState(-1),[have,setHave]=useState(NAV_IDS);
  useEffect(()=>{
+  setHave(NAV_IDS.filter(id=>document.getElementById(id)));
   let raf=0;const upd=()=>{raf=0;const y=innerHeight*.4;let a=-1;
    NAV_IDS.forEach((id,i)=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<y)a=i});
    const f=document.querySelector('footer'),nearEnd=f&&f.getBoundingClientRect().top<innerHeight*.9;
@@ -180,7 +181,7 @@ export function SectionNav(){
  const go=id=>document.getElementById(id)?.scrollIntoView({behavior:reduce()?'auto':'smooth'});
  return <nav className={'snav'+(show?' on':'')} aria-label="Sections" aria-hidden={!show}>
   <button type="button" className="snav-top" onClick={()=>scrollTo({top:0,behavior:reduce()?'auto':'smooth'})} aria-label={T.top} tabIndex={show?0:-1}>↑</button>
-  {NAV_IDS.map((id,i)=><button key={id} type="button" className={i===act?'on':''} onClick={()=>go(id)} tabIndex={show?0:-1}>{T.nav[i]}</button>)}
+  {NAV_IDS.map((id,i)=>have.includes(id)?<button key={id} type="button" className={i===act?'on':''} onClick={()=>go(id)} tabIndex={show?0:-1}>{T.nav[i]}</button>:null)}
   <Link className="snav-cta" to="/contact" tabIndex={show?0:-1}>{t('nav.start')} →</Link>
  </nav>;
 }

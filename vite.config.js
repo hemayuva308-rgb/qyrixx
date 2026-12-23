@@ -4,4 +4,5 @@ const api=()=>({name:'qyrixx-api',configureServer(server){
  const env=loadEnv(server.config.mode,process.cwd(),'');Object.assign(process.env,env);
  server.middlewares.use('/api/lead',async(req,res)=>{const m=await server.ssrLoadModule('/server/lead.js');await m.default(req,res)});
 }});
-export default defineConfig({plugins:[react(),api()]});
+/* __DEPLOY_ENV__ is 'production' only on the live Vercel site (preview links and npm run dev get other values) */
+export default defineConfig({plugins:[react(),api()],define:{__DEPLOY_ENV__:JSON.stringify(process.env.VERCEL_ENV||'development')}});
