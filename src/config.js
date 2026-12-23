@@ -77,27 +77,25 @@ export const POSTERS=['Website Development','UI/UX & Branding','AI & Automation'
 export const weekOfYear=(d=new Date())=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)};
 export const daysToMonday=(d=new Date())=>{const n=d.getDay()||7;return 8-n};
 /* ===== TESTIMONIALS (homepage "What clients say") =====
-   The entries below are SAMPLES written to show the layout. They are not real clients.
-   Entries with sample:true are shown in `npm run dev` and on Vercel preview links, but are HIDDEN on the live site.
-   To publish a review: replace the text with a real client's words (with their permission), then set sample:false.
-   cat = category name exactly as in src/data.js. hl = a phrase from the quote to highlight (optional). */
+   Placeholder boxes so the section and its animations can be seen. Replace each one with a real client's
+   words (with their permission): name, role, org (business), cat (category name exactly as in src/data.js),
+   svc (service name, optional), stars, q (the quote), hl (a phrase from the quote to highlight, optional),
+   img (photo path, optional; initials are shown without it). The first one with featured:true is the big blue card. */
+const PH='Client feedback goes here. Replace this text with what the client said about the project, the team and the result.';
 export const TESTIMONIALS=[
- {sample:true,name:'Priya Raghavan',role:'Founder',org:'Saffron Kitchen, Chennai',cat:'Website Development',svc:'Business Website',stars:5,featured:true,
-  q:'We had been putting off a website for two years. QYRIXX shared a written scope on day one, kept us posted every week, and the site went live before our Pongal menu launch. Online table bookings now come in every evening.',hl:'went live before our Pongal menu launch'},
- {sample:true,name:'Dr. Arvind Kumar',role:'Director',org:'CareWell Clinic, Coimbatore',cat:'Business Solutions',svc:'Appointment Management',stars:5,
-  q:'Our front desk used to juggle a notebook and three WhatsApp groups. The appointment system is simple enough that our receptionist learnt it in an afternoon, and patients get reminders automatically.',hl:'learnt it in an afternoon'},
- {sample:true,name:'Meera Iyer',role:'Co-founder',org:'Atelier Threads',cat:'Website Development',svc:'E-commerce Website',stars:5,
-  q:'They understood that a boutique store needs to feel like the shop itself. Product pages load fast on mobile, and payments and shipping just work.',hl:'feel like the shop itself'},
- {sample:true,name:'Karthik Subramanian',role:'Operations Head',org:'Haven Realty',cat:'AI & Automation',svc:'WhatsApp Automation',stars:5,
-  q:'Every enquiry from our ads now gets a WhatsApp reply in seconds with the brochure and site-visit slots. My team only talks to people who are actually interested.',hl:'a WhatsApp reply in seconds'},
- {sample:true,name:'Fathima Nasreen',role:'Founder',org:'Bright Minds Tuition',cat:'Business Solutions',svc:'Tuition Management System',stars:4,
-  q:'Fee tracking, attendance and parent updates are in one place now. There were a few small changes after launch and they handled each one quickly.',hl:'in one place now'},
- {sample:true,name:'Rahul Menon',role:'Product Manager',org:'Orbit Logistics',cat:'Mobile App Development',svc:'Logistics App',stars:5,
-  q:'The driver app had to work on low-end Android phones with patchy network. QYRIXX tested it on the phones our drivers actually use before handover.',hl:'tested it on the phones our drivers actually use'},
- {sample:true,name:'Sneha Varghese',role:'Marketing Lead',org:'Folio Studio',cat:'UI/UX & Branding',svc:'Brand Identity Kit',stars:5,
-  q:'We came in with a vague mood board. We left with a logo, colours, type and social templates our whole team can use without asking a designer.',hl:'our whole team can use'},
- {sample:true,name:'Vignesh Balaji',role:'Owner',org:'VB Motors',cat:'Digital Marketing',svc:'SEO Services',stars:4,
-  q:'Clear monthly reports in plain language, and no promises of overnight rankings. Calls from Google search have gone up steadily since we started.',hl:'no promises of overnight rankings'},
- {sample:true,name:'Anitha Joseph',role:'IT Manager',org:'Springdale School',cat:'Hosting & Cloud',svc:'Cloud Migration',stars:5,
-  q:'They moved our school portal to the cloud over a weekend with backups in place. Parents did not notice a thing, which is exactly what we wanted.',hl:'Parents did not notice a thing'}];
-export const SHOW_SAMPLE_TESTIMONIALS=__DEPLOY_ENV__!=='production';
+ {name:'Client A',role:'Role',org:'Company name',cat:'Website Development',svc:'Business Website',stars:5,featured:true,q:PH+' Featured reviews can be a little longer so they fill the large card.',hl:'what the client said'},
+ {name:'Client B',role:'Role',org:'Company name',cat:'Business Solutions',svc:'CRM Solution',stars:5,q:PH,hl:'the result'},
+ {name:'Client C',role:'Role',org:'Company name',cat:'Website Development',svc:'E-commerce Website',stars:5,q:'Short client feedback goes here.',hl:'Short client feedback'},
+ {name:'Client D',role:'Role',org:'Company name',cat:'AI & Automation',svc:'AI Chatbot Development',stars:5,q:PH,hl:'the team'},
+ {name:'Client E',role:'Role',org:'Company name',cat:'Mobile App Development',svc:'Company App',stars:5,q:PH+' Add one more line here if the client wrote more.',hl:'the project'},
+ {name:'Client F',role:'Role',org:'Company name',cat:'UI/UX & Branding',svc:'Logo Design',stars:5,q:'Client feedback goes here. Keep it in the client’s own words.',hl:'own words'},
+ {name:'Client G',role:'Role',org:'Company name',cat:'Digital Marketing',svc:'SEO Services',stars:5,q:PH,hl:'Replace this text'},
+ {name:'Client H',role:'Role',org:'Company name',cat:'Hosting & Cloud',svc:'Website Hosting Setup',stars:5,q:'Client feedback goes here.',hl:'feedback'}];
+
+/* ===== ACADEMY (shown on the About page) ===== */
+export const ACADEMY={name:'Never AI Academy',status:'Now starting',
+ about:'A new academy from the QYRIXX team. Learn AI, web development and automation by building real projects with mentors who ship client work every day.',
+ tracks:[['AI & automation','Prompting, AI assistants, chatbots and no-code automation for real business tasks.'],
+  ['Web development','HTML, CSS, JavaScript and React, from your first page to a live website.'],
+  ['Real projects','Work on briefs modelled on QYRIXX client projects and build a portfolio as you learn.']],
+ note:'First batches, timings and fees will be announced here. Register your interest and we will email you first.'};

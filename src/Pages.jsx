@@ -1,8 +1,8 @@
 import {useEffect,useRef,useState} from 'react';
 import {Link,useNavigate,useParams,useLocation,useSearchParams} from 'react-router-dom';
-import {CATS,price,isCustom,pshort,hash} from './data';import {CFG,IMG,SERVICE_VIDEOS,SERVICE_VIDEOS_BY_CAT} from './config';import {sendLead} from './backend';import {useAuth,OK,preview} from './auth';
+import {CATS,price,isCustom,pshort,hash} from './data';import {CFG,IMG,SERVICE_VIDEOS,SERVICE_VIDEOS_BY_CAT,ACADEMY} from './config';import {sendLead} from './backend';import {useAuth,OK,preview} from './auth';
 import {useI18n} from './i18n';import {Reveal,Parallax,Marquee,Circles,PageProgress} from './fx';import {Art} from './Art';import {DemoPlayer} from './Media';
-import {ServiceSphere,DotNumber,Ribbons,SectionNav} from './motion';
+import {ServiceSphere,DotNumber,Ribbons} from './motion';
 import {Testimonials} from './Testimonials';
 import {Hero,ImageRows,ServicesShowcase,Demos,ProductWeek,Domain,Process,TeamWords,Calculator,FAQ,Cta} from './Sections';
 export const useTitle=(t,d)=>useEffect(()=>{document.title=t;if(d)document.querySelector('meta[name=description]')?.setAttribute('content',d)},[t,d]);
@@ -10,7 +10,7 @@ export const Card=({to,b,p,x,k,v,blank,cls=''})=><Link className={'card '+cls} t
 
 export function Home(){
  useTitle('QYRIXX | Build • Innovate • Grow','QYRIXX digital agency in Chennai: websites, software, mobile apps, UI/UX, AI automation, cloud and digital marketing.');
- return <><Hero/><ImageRows/><ServicesShowcase/><ServiceSphere/><Demos/><ProductWeek/><DotNumber/><Domain/><Process/><Ribbons/><TeamWords/><Testimonials/><FAQ/><Cta/><SectionNav/></>;
+ return <><Hero/><ImageRows/><ServicesShowcase/><ServiceSphere/><Demos/><ProductWeek/><DotNumber/><Domain/><Ribbons/><TeamWords/><Testimonials/><FAQ/><Cta/></>;
 }
 
 /* Pricing page: a calculator. This is the only place prices are shown. */
@@ -20,13 +20,44 @@ export function Pricing(){
   <section className="sec soft"><div className="w narrow"><Reveal className="sh"><h2>{t('calc.title')}</h2><p className="lead">{t('calc.sub')}</p></Reveal><Reveal><Calculator/></Reveal></div></section></>;
 }
 
-/* About page (opened from the About link in the menu). Put your photo at public/assets/about.jpg */
+/* About page. Founder photo: public/assets/img/hema.jpeg. Academy text: ACADEMY in src/config.js */
+const ABOUT_STEPS=[['Freelance years','Around two years of hands-on client work: websites, design and small software projects.'],
+ ['QYRIXX is founded','Hema Malini starts QYRIXX at 19 to combine thoughtful design with practical technology.'],
+ ['A 12-person team','Designers and developers working across web, apps, AI automation, cloud and marketing.'],
+ ['Never AI Academy','A new academy to teach what we practise every day. Now starting.']];
 export function AboutPage(){
- const {t}=useI18n(),[ok,setOk]=useState(true);useTitle('About | QYRIXX','About QYRIXX and its founder.');
- return <section className="sec"><div className="w about-g">
-  <Reveal dir="left" className="about-ph">{ok?<img src="/assets/img/hema.jpeg" alt="Hema Malini, founder of QYRIXX" onError={()=>setOk(false)}/>:<div className="about-mono" aria-hidden="true">HM</div>}</Reveal>
-  <Reveal dir="right" className="about-tx"><h1>{t('sec.about')}</h1><p className="lead">{t('about.p')}</p><div className="box"><p>{t('about.m')}</p><p>{t('about.v')}</p></div>
-   <Link className="pill" to="/contact">{t('hero.start')}</Link></Reveal></div></section>;
+ const {t,catName}=useI18n(),[ok,setOk]=useState(true);useTitle('About | QYRIXX','About QYRIXX, its founder and Never AI Academy.');
+ return <div className="ab">
+  <section className="sec ab-hero"><div className="w about-g">
+   <Reveal dir="left" className="about-ph"><div className="ab-ph">{ok?<img src="/assets/img/hema.jpeg" alt="Hema Malini, founder of QYRIXX" onError={()=>setOk(false)}/>:<div className="about-mono" aria-hidden="true">HM</div>}
+    <span className="ab-badge b1"><b>19</b>founded at</span><span className="ab-badge b2"><b>12</b>person team</span><span className="ab-badge b3"><b>{CATS.length}</b>service areas</span></div>
+    <p className="ab-cap"><b>Hema Malini</b> · Founder, QYRIXX</p></Reveal>
+   <Reveal dir="right" className="about-tx"><span className="ab-k">{t('sec.about')}</span><h1><span className="mt">Built in Chennai.</span><br/>Built for growth.</h1><p className="lead">{t('about.p')}</p>
+    <div className="row"><Link className="pill" to="/contact">{t('hero.start')}</Link><a className="pill ol" href="#academy">Never AI Academy ↓</a></div></Reveal></div></section>
+
+  <section className="sec soft"><div className="w"><Reveal className="sh"><h2>Our story so far</h2></Reveal>
+   <ol className="ab-tl">{ABOUT_STEPS.map(([h,p],i)=><Reveal as="li" key={h} delay={i*120} className={i===3?'now':''}><span className="ab-dot">{i+1}</span><h3>{h}</h3><p>{p}</p></Reveal>)}</ol></div></section>
+
+  <section className="sec"><div className="w ab-mv">
+   <Reveal dir="up" className="ab-card"><span className="ab-ic">◎</span><h3>Mission</h3><p>{t('about.m').replace(/^[^:]+:\s*/,'')}</p></Reveal>
+   <Reveal dir="up" delay={100} className="ab-card"><span className="ab-ic">✦</span><h3>How we work</h3><p>Every project starts with a written scope and price. You see progress every week and you own everything we build.</p></Reveal>
+   <Reveal dir="up" delay={200} className="ab-card"><span className="ab-ic">❖</span><h3>Values</h3><ul className="ab-vals">{t('about.v').replace(/^[^:]+:\s*/,'').replace(/\.$/,'').split(/,\s*/).map(v=><li key={v}>{v}</li>)}</ul></Reveal>
+  </div></section>
+
+  <section className="sec soft"><div className="w"><Reveal className="sh"><h2>What we do</h2><p className="lead">{CATS.length} service areas, one team.</p></Reveal>
+   <div className="ab-svc">{CATS.map((c,k)=><Reveal key={c.slug} delay={(k%3)*80}><Link to={'/services/'+c.slug} className="ab-s"><span>{String(k+1).padStart(2,'0')}</span><b>{catName(k)}</b><small>{c.items.length} services</small><i aria-hidden="true">↗</i></Link></Reveal>)}</div></div></section>
+
+  <section className="sec" id="academy"><div className="w"><Reveal dir="zoom" className="ac">
+   <div className="ac-glow" aria-hidden="true"/>
+   <div className="ac-t"><span className="ac-k"><i/>{ACADEMY.status}</span><h2>{ACADEMY.name}</h2><p className="lead">{ACADEMY.about}</p>
+    <Link className="pill wh" to="/contact" state={{msg:`I am interested in ${ACADEMY.name}. Please tell me about the first batch.`}}>Register your interest →</Link>
+    <p className="ac-n">{ACADEMY.note}</p></div>
+   <ul className="ac-tr">{ACADEMY.tracks.map(([h,p],i)=><li key={h} style={{'--i':i}}><b>{h}</b><p>{p}</p></li>)}</ul>
+  </Reveal></div></section>
+
+  <section className="sec tight"><div className="w"><Reveal dir="zoom" className="cta"><div className="cta-in"><h2>{t('cta.t')}</h2>
+   <div className="row ctr"><Link className="pill" to="/contact">{t('hero.start')}</Link></div></div></Reveal></div></section>
+ </div>;
 }
 
 export function Services({embedded}){

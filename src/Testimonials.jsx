@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {Link} from 'react-router-dom';
 import {CATS} from './data';
-import {TESTIMONIALS,SHOW_SAMPLE_TESTIMONIALS} from './config';
+import {TESTIMONIALS} from './config';
 import {useI18n} from './i18n';
 import {Reveal} from './fx';
 
@@ -16,7 +16,7 @@ const Quote=({q,hl})=>{if(!hl||!q.includes(hl))return <p className="tm-q">“{q}
 
 export function Testimonials(){
  const {lang,catName}=useI18n(),T=L[lang]||L.en;
- const list=TESTIMONIALS.filter(x=>!x.sample||SHOW_SAMPLE_TESTIMONIALS);
+ const list=TESTIMONIALS;
  const [f,setF]=useState(-1),[all,setAll]=useState(false);
  if(!list.length)return null;
  const cats=CATS.map((c,ci)=>({ci,n:list.filter(x=>x.cat===c.n).length})).filter(x=>x.n);

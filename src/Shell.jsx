@@ -37,13 +37,14 @@ function Header(){
   <Link className="logo" to="/" aria-label="QYRIXX home"><img src={IMG.logo} alt="Qyrixx"/><span></span></Link>
   <button className="burger" aria-label="Menu" aria-expanded={nav} onClick={()=>setNav(!nav)}>☰</button>
   <div className={'nvs'+(nav?' open':'')}>
+   <div className="hd-c">
    <button className="nv" id="sv" aria-expanded={mega} aria-controls="mega" onClick={()=>setMega(!mega)}>{t('nav.services')} <i className="ch"/></button>
    <NavLink className="nv" to="/app/projects">{t('nav.projects')}</NavLink><NavLink className="nv" to="/app/products">{t('nav.products')}</NavLink>
-   <NavLink className="nv" to="/pricing">{t('nav.pricing')}</NavLink><i className="sep"/><NavLink className="nv" to="/about">{t('nav.about')}</NavLink><Link className="nv" to="/contact">{t('nav.contact')}</Link>
-   <span className="sp"/>
+   <NavLink className="nv" to="/pricing">{t('nav.pricing')}</NavLink><i className="sep"/><NavLink className="nv" to="/about">{t('nav.about')}</NavLink><Link className="nv" to="/contact">{t('nav.contact')}</Link></div>
+   <div className="hd-r">
    <LangSwitch/>
    {user?<><Link className="login" to="/app">{t('nav.dashboard')}</Link><button className="login" onClick={logout}>{t('nav.logout')}</button></>:<Link className="login" to="/login" state={{from:loc.pathname}}>{t('nav.login')}</Link>}
-   <Link className="pill" to="/contact">{t('nav.start')}</Link>
+   <Link className="pill" to="/contact">{t('nav.start')}</Link></div>
    <div className={'mega'+(mega?' open':'')} id="mega"><div className="mg">
     <ul className="mg-cats" aria-label={t('nav.pick')}>{CATS.map((x,k)=><li key={x.slug}>
      <button type="button" className={k===ac?'on':''} aria-pressed={k===ac} onClick={()=>setAc(k)}><span className="n">{String(k+1).padStart(2,'0')}</span><span>{catName(k)}</span><i className="arr" aria-hidden="true"/></button></li>)}</ul>

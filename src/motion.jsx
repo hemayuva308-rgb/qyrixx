@@ -8,11 +8,11 @@ import {reduce,Counter} from './fx';
    people who ask their device for reduced motion, and the pointer effects only run with a mouse. */
 
 const L={
- en:{nav:['Services','Demos','Product','Process','Reviews','FAQ'],sphT:'Everything you need,',sphT2:'under one roof.',sphP:'Drag the sphere or tap any service to open it.',
+ en:{allSvc:'See all services',nav:['Services','Demos','Product','Process','Reviews','FAQ'],sphT:'Everything you need,',sphT2:'under one roof.',sphP:'Drag the sphere or tap any service to open it.',
   cats:'Categories',svcs:'Services',langs:'Languages',dotL:'services, one team in Chennai',top:'Back to top'},
- ta:{nav:['சேவைகள்','டெமோ','தயாரிப்பு','செயல்முறை','மதிப்புரைகள்','கேள்விகள்'],sphT:'உங்களுக்குத் தேவையானது எல்லாம்,',sphT2:'ஒரே இடத்தில்.',sphP:'கோளத்தை இழுங்கள் அல்லது எந்த சேவையையும் தொட்டுத் திறக்கவும்.',
+ ta:{allSvc:'அனைத்து சேவைகள்',nav:['சேவைகள்','டெமோ','தயாரிப்பு','செயல்முறை','மதிப்புரைகள்','கேள்விகள்'],sphT:'உங்களுக்குத் தேவையானது எல்லாம்,',sphT2:'ஒரே இடத்தில்.',sphP:'கோளத்தை இழுங்கள் அல்லது எந்த சேவையையும் தொட்டுத் திறக்கவும்.',
   cats:'பிரிவுகள்',svcs:'சேவைகள்',langs:'மொழிகள்',dotL:'சேவைகள், சென்னையில் ஒரே குழு',top:'மேலே செல்'},
- hi:{nav:['सेवाएँ','डेमो','प्रोडक्ट','प्रक्रिया','रिव्यू','सवाल'],sphT:'जो कुछ चाहिए,',sphT2:'सब एक जगह।',sphP:'गोले को खींचें या किसी सेवा पर टैप करके खोलें।',
+ hi:{allSvc:'सभी सेवाएँ देखें',nav:['सेवाएँ','डेमो','प्रोडक्ट','प्रक्रिया','रिव्यू','सवाल'],sphT:'जो कुछ चाहिए,',sphT2:'सब एक जगह।',sphP:'गोले को खींचें या किसी सेवा पर टैप करके खोलें।',
   cats:'श्रेणियाँ',svcs:'सेवाएँ',langs:'भाषाएँ',dotL:'सेवाएँ, चेन्नई में एक टीम',top:'ऊपर जाएँ'}};
 export const useL=()=>{const {lang}=useI18n();return L[lang]||L.en};
 const fine=()=>typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches;
@@ -45,46 +45,58 @@ export function TiltOnScroll({children,className=''}){
  return <div ref={ref} className={'tilt '+className}><div className="tilt-in">{children}</div></div>;
 }
 
-/* ---------- 3. Services sphere: names fly in from everywhere, settle on a turning 3D globe ---------- */
+/* ---------- 3. Services globe (scroll-driven on desktop):
+   scroll 0-35%: service names fly in from everywhere and form a turning globe in the centre
+   scroll 35-60%: the globe glides to the left and stays; the text slides in on the right
+   On phones the globe forms when it comes on screen and the text sits below it. ---------- */
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 export function ServiceSphere(){
- const T=useL(),{catName}=useI18n(),box=useRef(null),items=useRef([]),on=useOnScreen(box,.2);
- const list=CATS.flatMap((c,ci)=>c.items.map(s=>({s,c,ci}))).filter((_,i)=>i%2===0).slice(0,typeof innerWidth!=='undefined'&&innerWidth<600?28:48);
+ const T=useL(),sec=useRef(null),box=useRef(null),intro=useRef(null),side=useRef(null),items=useRef([]);
+ const list=CATS.flatMap((c,ci)=>c.items.map(s=>({s,c,ci}))).filter((_,i)=>i%2===0).slice(0,typeof innerWidth!=='undefined'&&innerWidth<600?28:52);
  useEffect(()=>{
-  const el=box.current;if(!el||!on)return;
+  const S=sec.current,el=box.current;if(!S||!el)return;
   const N=list.length,pts=list.map((_,i)=>{const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i*2.39996;return[Math.cos(a)*r,y,Math.sin(a)*r]});
-  const start=pts.map(()=>[(Math.random()-.5)*6,(Math.random()-.5)*4,(Math.random()-.5)*4]);
-  let ax=.35,ay=0,vx=0,vy=.004,drag=null,raf=0,t0=performance.now(),vis=true;const still=reduce();
-  const io=new IntersectionObserver(([x])=>{vis=x.isIntersecting});io.observe(el);
-  const down=e=>{drag={x:e.clientX,y:e.clientY};el.setPointerCapture?.(e.pointerId)};
+  const start=pts.map(()=>{const a=Math.random()*6.283,d=1.6+Math.random()*1.6;return[Math.cos(a)*d*1.5,Math.sin(a)*d,(Math.random()-.5)*2]});
+  const still=reduce(),wide=()=>innerWidth>900;
+  let ax=.35,ay=0,vx=0,vy=.0035,drag=null,raf=0,vis=true,t0=0,seen=false;
+  const io=new IntersectionObserver(([x])=>{vis=x.isIntersecting;if(vis&&!seen){seen=true;t0=performance.now()}},{threshold:.15});io.observe(S);
+  const down=e=>{drag={x:e.clientX,y:e.clientY}};
   const move=e=>{if(!drag)return;vy=(e.clientX-drag.x)*.0006;vx=(e.clientY-drag.y)*-.0006;ay+=vy*6;ax+=vx*6;drag={x:e.clientX,y:e.clientY}};
   const up=()=>{drag=null};
   el.addEventListener('pointerdown',down);addEventListener('pointermove',move);addEventListener('pointerup',up);
-  const frame=now=>{
-   if(!vis&&!still){raf=requestAnimationFrame(frame);return}
-   const R=el.clientWidth*(el.clientWidth<480?.36:.42),k=still?1:Math.min(1,(now-t0)/1600),e=1-Math.pow(1-k,3);
-   if(!drag&&!still){vy+=(.004-vy)*.02;vx*=.95;ay+=vy;ax+=vx}
-   const cx=Math.cos(ax),sx=Math.sin(ax),cy=Math.cos(ay),sy=Math.sin(ay);
+  const frame=now=>{raf=requestAnimationFrame(frame);if(!vis)return;
+   let form,slide;
+   if(still){form=1;slide=wide()?1:0}
+   else if(wide()){const r=S.getBoundingClientRect(),tot=r.height-innerHeight,p=clamp(-r.top/Math.max(1,tot));form=ease(clamp(p/.35));slide=ease(clamp((p-.35)/.25))}
+   else{form=ease(clamp((now-t0)/1800));slide=0}
+   S.style.setProperty('--form',form.toFixed(3));S.style.setProperty('--slide',slide.toFixed(3));
+   if(side.current)side.current.style.pointerEvents=slide>.6||!wide()?'auto':'none';
+   if(!drag&&!still){vy+=(.0035-vy)*.02;vx*=.95;ay+=vy;ax+=vx}
+   const R=el.clientWidth*(el.clientWidth<480?.36:.42),cx=Math.cos(ax),sx=Math.sin(ax),cy=Math.cos(ay),sy=Math.sin(ay);
    pts.forEach(([x,y,z],i)=>{const n=items.current[i];if(!n)return;
     let X=x*cy+z*sy,Z=-x*sy+z*cy,Y=y*cx-Z*sx;Z=y*sx+Z*cx;
-    const [a,b,c]=start[i];X=a+(X-a)*e;Y=b+(Y-b)*e;Z=c+(Z-c)*e;
-    const d=(Z+1.6)/2.6,s=.55+d*.6;
-    n.style.transform=`translate(-50%,-50%) translate3d(${(X*R).toFixed(1)}px,${(Y*R).toFixed(1)}px,0) scale(${s.toFixed(3)})`;
-    n.style.opacity=(Math.max(.12,Math.min(1,d))*e+.0).toFixed(3);n.style.zIndex=Math.round(d*100);
-    n.tabIndex=d>.55?0:-1});
-   if(!still||k<1)raf=requestAnimationFrame(frame)};
+    const [a,b,c]=start[i];X=a+(X-a)*form;Y=b+(Y-b)*form;Z=c+(Z-c)*form;
+    const d=(Z+1.6)/2.6,sc=.55+d*.6;
+    n.style.transform=`translate(-50%,-50%) translate3d(${(X*R).toFixed(1)}px,${(Y*R).toFixed(1)}px,0) scale(${sc.toFixed(3)})`;
+    n.style.opacity=(clamp(d,.12,1)*(.25+.75*form)).toFixed(3);n.style.zIndex=Math.round(d*100);n.tabIndex=d>.55&&form>.9?0:-1});
+  };
   raf=requestAnimationFrame(frame);
   return()=>{io.disconnect();cancelAnimationFrame(raf);el.removeEventListener('pointerdown',down);removeEventListener('pointermove',move);removeEventListener('pointerup',up)};
- },[on]);
- return <section className="sec sph-sec" id="everything"><div className="w sph-g">
-  <div className="sph-t"><h2><span className="mt">{T.sphT}</span> {T.sphT2}</h2><p className="lead">{T.sphP}</p>
+ },[]);
+ return <section className="sph-sec" id="everything" ref={sec}><div className="sph-pin">
+  <div className="sph-intro" ref={intro}><h2><span className="mt">{T.sphT}</span><br/>{T.sphT2}</h2></div>
+  <div className="sph-stage"><div className="sph" ref={box}>
+   {list.map(({s,c,ci},i)=><Link key={s.slug+ci} ref={n=>items.current[i]=n} className={'sph-i sc'+(ci%4)} to={`/services/${c.slug}/${s.slug}`} draggable="false">{s.n}</Link>)}
+   <div className="sph-core" aria-hidden="true"/></div></div>
+  <div className="sph-side" ref={side}>
+   <span className="sph-k">QYRIXX</span>
+   <h2><span className="mt">{T.sphT}</span> {T.sphT2}</h2><p className="lead">{T.sphP}</p>
    <ul className="sph-stats">
     <li><b><Counter to={CATS.length}/></b><span>{T.cats}</span></li>
     <li><b><Counter to={totalServices} suffix="+"/></b><span>{T.svcs}</span></li>
     <li><b><Counter to={3}/></b><span>{T.langs}</span></li></ul>
-   <ul className="sph-cats">{CATS.slice(0,4).map((c,k)=><li key={c.slug} style={{'--i':k}}><Link to={'/services/'+c.slug}><span>{String(k+1).padStart(2,'0')}</span>{catName(k)}<i aria-hidden="true">↗</i></Link></li>)}</ul></div>
-  <div className={'sph'+(on?' on':'')} ref={box}>
-   {list.map(({s,c,ci},i)=><Link key={s.slug+ci} ref={n=>items.current[i]=n} className={'sph-i sc'+(ci%4)} to={`/services/${c.slug}/${s.slug}`} draggable="false">{s.n}</Link>)}
-   <div className="sph-core" aria-hidden="true"/></div>
+   <Link className="pill" to="/services">{T.allSvc} →</Link>
+  </div>
  </div></section>;
 }
 
@@ -150,20 +162,21 @@ export function ParticleBrand({text='QYRIXX'}){
  return <div className="pbrand" ref={wrap}><canvas ref={cv} aria-hidden="true"/></div>;
 }
 
-/* ---------- 7. Cursor: a dot plus a ring that trails behind and grows over links ---------- */
+/* ---------- 7. Cursor: the QYRIXX Q logo follows the mouse and grows over links ---------- */
 export function Cursor(){
- const dot=useRef(null),ring=useRef(null),[ok]=useState(()=>fine()&&!reduce());
+ const el=useRef(null),[ok]=useState(()=>fine()&&!reduce());
  useEffect(()=>{if(!ok)return;
-  let x=innerWidth/2,y=innerHeight/2,rx=x,ry=y,raf=0,big=false,shown=false;
-  const mv=e=>{x=e.clientX;y=e.clientY;if(!shown){shown=true;rx=x;ry=y;document.documentElement.classList.add('has-cur')}
-   const b=!!e.target.closest?.('a,button,[role=tab],input,select,textarea,label,.sph');if(b!==big){big=b;ring.current?.classList.toggle('big',b)}};
+  let x=-100,y=-100,cx=x,cy=y,raf=0,shown=false,st='';
+  const set=c=>{if(c!==st){st=c;if(el.current)el.current.className='cur-q'+(c?' '+c:'')}};
+  const mv=e=>{x=e.clientX;y=e.clientY;if(!shown){shown=true;cx=x;cy=y;document.documentElement.classList.add('has-cur')}
+   const t=e.target;set(t.closest?.('input,textarea,select,[contenteditable]')?'txt':t.closest?.('a,button,[role=tab],label,.sph,summary')?'big':'')};
   const lv=()=>{shown=false;document.documentElement.classList.remove('has-cur')};
-  const tick=()=>{rx+=(x-rx)*.16;ry+=(y-ry)*.16;
-   if(dot.current)dot.current.style.transform=`translate(${x}px,${y}px)`;if(ring.current)ring.current.style.transform=`translate(${rx}px,${ry}px)`;raf=requestAnimationFrame(tick)};
-  addEventListener('pointermove',mv,{passive:true});document.addEventListener('pointerleave',lv);raf=requestAnimationFrame(tick);
-  return()=>{cancelAnimationFrame(raf);removeEventListener('pointermove',mv);document.removeEventListener('pointerleave',lv);document.documentElement.classList.remove('has-cur')}},[ok]);
+  const dn=()=>el.current?.classList.add('down'),up=()=>el.current?.classList.remove('down');
+  const tick=()=>{cx+=(x-cx)*.35;cy+=(y-cy)*.35;if(el.current)el.current.style.transform=`translate(${cx}px,${cy}px)`;raf=requestAnimationFrame(tick)};
+  addEventListener('pointermove',mv,{passive:true});document.addEventListener('pointerleave',lv);addEventListener('pointerdown',dn);addEventListener('pointerup',up);raf=requestAnimationFrame(tick);
+  return()=>{cancelAnimationFrame(raf);removeEventListener('pointermove',mv);document.removeEventListener('pointerleave',lv);removeEventListener('pointerdown',dn);removeEventListener('pointerup',up);document.documentElement.classList.remove('has-cur')}},[ok]);
  if(!ok)return null;
- return <><div className="cur-d" ref={dot} aria-hidden="true"/><div className="cur-r" ref={ring} aria-hidden="true"><i/></div></>;
+ return <div className="cur-q" ref={el} aria-hidden="true"><img src="/assets/logo.svg" alt=""/></div>;
 }
 
 /* ---------- 8. Floating pill that jumps to home page sections and lights up the one on screen ---------- */
