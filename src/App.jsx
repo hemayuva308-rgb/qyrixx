@@ -9,10 +9,16 @@ import Crm from './Crm';
 import Studio,{MySites,NewSite} from './studio/Studio';
 import Published from './studio/Published';
 import {useI18n} from './i18n';
+import {SITES_DOMAIN} from './backend';
+
+/* on <name>.<VITE_SITES_DOMAIN> show that published website instead of the agency site */
+const SUB=SITES_DOMAIN&&typeof location!=='undefined'&&location.hostname.endsWith('.'+SITES_DOMAIN)?location.hostname.slice(0,-SITES_DOMAIN.length-1):'';
+const SITE_SUB=SUB&&SUB!=='www'?SUB:'';
 
 export default function App(){
  const {pathname,hash}=useLocation(),{t}=useI18n();
  useEffect(()=>{if(hash){setTimeout(()=>document.querySelector(hash)?.scrollIntoView(),0)}else scrollTo(0,0)},[pathname,hash]);
+ if(SITE_SUB)return <Published slug={SITE_SUB}/>;
  return <Routes>
   <Route element={<PublicLayout/>}>
    <Route path="/" element={<Home/>}/>

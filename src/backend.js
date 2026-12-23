@@ -69,17 +69,32 @@ export async function deleteSite(user,id){
    Firestore collection `published`: a copy of the site made when the owner presses Publish.
    Without Firebase (demo mode) the copy is kept in this browser only, so the link works only here. */
 const pubCopy=(user,site)=>({name:site.name,brand:site.brand||'',template:site.template||'',theme:site.theme,sections:site.sections.filter(s=>!s.hidden),siteId:site.id,ownerUid:user?.uid||'demo',publishedAt:new Date().toISOString()});
-export const siteLink=id=>`${location.origin}/s/${id}`;
-export async function publishSite(user,site){
- const data=pubCopy(user,site);
+/* Link of a published site. With VITE_SITES_DOMAIN set (e.g. qyrixx.in, with a wildcard *.qyrixx.in domain in Vercel)
+   links look like https://saffron.qyrixx.in; otherwise https://<this site>/s/saffron */
+export const SITES_DOMAIN=(import.meta.env.VITE_SITES_DOMAIN||'').trim().toLowerCase();
+export const siteLink=slug=>SITES_DOMAIN?`https://${slug}.${SITES_DOMAIN}`:`${location.origin}/s/${slug}`;
+export const linkPrefix=()=>SITES_DOMAIN?null:`${location.host}/s/`;
+export const toSlug=v=>String(v||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
+const RESERVED=['www','app','api','admin','studio','login','qyrixx','mail','blog','help','support','s'];
+export const slugProblem=v=>!/^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/.test(v)?'Use 3 to 40 letters, numbers or dashes.':RESERVED.includes(v)?'This name is reserved. Try another.':'';
+/* publish under the chosen link name; returns {ok,url,slug} or {ok:false,error} */
+export async function publishSite(user,site,slug){
+ slug=slug||site.slug||site.id;const bad=slugProblem(slug);if(bad)return {ok:false,error:bad};
+ const data=pubCopy(user,site),old=site.slug&&site.slug!==slug?site.slug:null;
  if(JSON.stringify(data).length>950000)return {ok:false,error:'This website is too large to publish (pictures take too much space). Use fewer or smaller pictures.'};
- if(!cloud(user)){const m=LS.get('qx-pub',{});m[site.id]=data;return LS.set('qx-pub',m)?{ok:true,url:siteLink(site.id),local:true}:{ok:false,error:'Browser storage is full.'}}
- try{await setDoc(doc(db,'published',site.id),data);return {ok:true,url:siteLink(site.id)}}
- catch(e){return {ok:false,error:e.code==='permission-denied'?'Could not publish: the Firestore rules on the server are out of date. The site owner needs to paste firestore.rules into Firebase console > Firestore > Rules and press Publish.':'Could not publish: '+(e.code||e.message)}}
+ if(!cloud(user)){const m=LS.get('qx-pub',{});if(m[slug]&&m[slug].siteId!==site.id)return {ok:false,error:`“${slug}” is already used by another website. Try another name.`};
+  m[slug]=data;if(old)delete m[old];return LS.set('qx-pub',m)?{ok:true,url:siteLink(slug),slug,local:true}:{ok:false,error:'Browser storage is full.'}}
+ try{
+  const ex=await getDoc(doc(db,'published',slug)).catch(()=>null);
+  if(ex?.exists()&&ex.data().siteId!==site.id)return {ok:false,error:`“${slug}” is already used by another website. Try another name.`};
+  await setDoc(doc(db,'published',slug),data);
+  if(old)await deleteDoc(doc(db,'published',old)).catch(()=>{});
+  return {ok:true,url:siteLink(slug),slug}}
+ catch(e){return {ok:false,error:e.code==='permission-denied'?'Could not publish: the Firestore rules on the server are out of date, or this link name belongs to someone else. If you have not done it yet, paste firestore.rules into Firebase console > Firestore > Rules and press Publish.':'Could not publish: '+(e.code||e.message)}}
 }
-export async function unpublishSite(user,id){
- if(!cloud(user)){const m=LS.get('qx-pub',{});delete m[id];LS.set('qx-pub',m);return {ok:true}}
- try{await deleteDoc(doc(db,'published',id));return {ok:true}}catch(e){return {ok:false,error:'Could not unpublish: '+(e.code||e.message)}}
+export async function unpublishSite(user,slug){
+ if(!cloud(user)){const m=LS.get('qx-pub',{});delete m[slug];LS.set('qx-pub',m);return {ok:true}}
+ try{await deleteDoc(doc(db,'published',slug));return {ok:true}}catch(e){return {ok:false,error:'Could not unpublish: '+(e.code||e.message)}}
 }
 export async function loadPublished(id){
  if(db){try{const d=await getDoc(doc(db,'published',id));if(d.exists())return d.data()}catch{}}

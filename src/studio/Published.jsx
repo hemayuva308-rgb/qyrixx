@@ -5,8 +5,8 @@ import {loadPublished} from '../backend';
 import Site from './Site';
 import './studio.css';
 
-export default function Published(){
- const {id}=useParams(),[site,setSite]=useState(undefined);
+export default function Published({slug}){
+ const p=useParams(),id=slug||p.id,[site,setSite]=useState(undefined);
  useEffect(()=>{loadPublished(id).then(setSite)},[id]);
  useEffect(()=>{if(site){document.title=site.brand||site.name;const d=document.querySelector('meta[name=description]');if(d){const h=site.sections.find(s=>s.type==='hero');d.content=h?.data?.text||site.name}}},[site]);
  if(site===undefined)return <div className="pub-miss"><p>Loading…</p></div>;

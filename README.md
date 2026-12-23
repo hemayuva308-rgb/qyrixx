@@ -38,10 +38,12 @@ Without these settings the site still works: requests are kept in the visitor's 
 Dashboard > **My websites** (`/app/sites`) or any template card opens the studio (`/studio/:id`): edit text on the page,
 replace pictures, change colours / fonts / corner roundness, add, move, hide or delete sections, preview on desktop,
 tablet and phone, undo / redo. Sites autosave to Firestore (`sites` collection, one owner per site).
-**Publish** puts the site live at once at `/s/<id>` (Firestore `published` collection, readable by anyone) and shows the
+**Publish** puts the site live at once at `/s/<link-name>` (the customer picks the name, e.g. `/s/saffron`) (Firestore `published` collection, readable by anyone) and shows the
 link with Copy / WhatsApp / Email buttons. **Update live site** republishes, **Unpublish** takes it down. Connecting an own
 domain is optional and still sends a request to the CRM. After this update, paste `firestore.rules` into
 Firebase console > Firestore > Rules and Publish, or the `published` collection is blocked.
+Own sub-domain links (`saffron.qyrixx.in`): buy the domain, add `qyrixx.in` and `*.qyrixx.in` to the Vercel project
+(wildcard domains need Vercel nameservers), then set `VITE_SITES_DOMAIN=qyrixx.in` in Vercel and redeploy.
 Templates (12) live in `src/studio/templates.js`; their pictures are in `public/assets/studio/`.
 
 ## Service page videos

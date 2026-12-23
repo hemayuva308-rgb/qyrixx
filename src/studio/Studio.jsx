@@ -3,7 +3,7 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {Link,useNavigate,useParams} from 'react-router-dom';
 import {useAuth} from '../auth';
-import {listSites,loadSite,saveSite,deleteSite,newSiteId,sendLead,publishSite,unpublishSite,siteLink} from '../backend';
+import {listSites,loadSite,saveSite,deleteSite,newSiteId,sendLead,publishSite,unpublishSite,siteLink,linkPrefix,toSlug,slugProblem,SITES_DOMAIN} from '../backend';
 import {lookup} from '../Sections';
 import Site from './Site';
 import {TEMPLATES,FONTS,PALETTES,SECTION_TYPES,siteFromTemplate,newSection,dupSection} from './templates';
@@ -40,7 +40,7 @@ export function TplThumb({k,site}){
 export function MySites(){
  const {user}=useAuth(),[sites,setSites]=useState(null),[er,setEr]=useState(''),[copied,setCopied]=useState('');
  useEffect(()=>{listSites(user).then(setSites).catch(e=>setEr('Could not load your websites: '+(e.code||e.message)))},[user]);
- const copy=async id=>{try{await navigator.clipboard.writeText(siteLink(id));setCopied(id);setTimeout(()=>setCopied(''),1600)}catch{prompt('Copy this link:',siteLink(id))}};
+ const copy=async s=>{const u=siteLink(s.slug||s.id);try{await navigator.clipboard.writeText(u);setCopied(s.id);setTimeout(()=>setCopied(''),1600)}catch{prompt('Copy this link:',u)}};
  return <div className="dsh-in st-mine">
   <h1>My websites</h1><p className="lead">Pick a template, edit everything in the studio, then publish it and share the link. No approval needed.</p>
   <h2 className="st-h2">Your websites</h2>
@@ -49,10 +49,10 @@ export function MySites(){
   {sites&&!sites.length&&<div className="box">No websites yet. Pick a template below to start.</div>}
   <div className="st-sites">{(sites||[]).map(s=><div key={s.id} className="st-site">
    <Link to={'/studio/'+s.id} aria-label={'Open '+s.name}><TplThumb site={s}/></Link>
-   <div className="st-site-t"><b>{s.name}</b><small><span className={'st-badge'+(s.status==='published'?' live':'')}>{s.status==='published'?'Live':'Draft'}</span> {s.template}{s.domain?' · '+s.domain:''}</small></div>
+   <div className="st-site-t"><b>{s.name}</b><small><span className={'st-badge'+(s.status==='published'?' live':'')}>{s.status==='published'?'Live':'Draft'}</span> {s.status==='published'?siteLink(s.slug||s.id).replace(/^https?:\/\//,''):s.template}{s.domain?' · '+s.domain:''}</small></div>
    <div className="row"><Link className="pill sm" to={'/studio/'+s.id}>Edit</Link>
-    {s.status==='published'&&<><a className="pill sm ol" href={siteLink(s.id)} target="_blank" rel="noopener noreferrer">View ↗</a><button type="button" className="pill sm ol" onClick={()=>copy(s.id)}>{copied===s.id?'Copied ✓':'Copy link'}</button></>}
-    <button type="button" className="pill sm ol" onClick={async()=>{if(confirm(`Delete "${s.name}"? This cannot be undone.`)){await deleteSite(user,s.id);if(s.status==='published')await unpublishSite(user,s.id);setSites(x=>x.filter(y=>y.id!==s.id))}}}>Delete</button></div>
+    {s.status==='published'&&<><a className="pill sm ol" href={siteLink(s.slug||s.id)} target="_blank" rel="noopener noreferrer">View ↗</a><button type="button" className="pill sm ol" onClick={()=>copy(s)}>{copied===s.id?'Copied ✓':'Copy link'}</button></>}
+    <button type="button" className="pill sm ol" onClick={async()=>{if(confirm(`Delete "${s.name}"? This cannot be undone.`)){await deleteSite(user,s.id);if(s.status==='published')await unpublishSite(user,s.slug||s.id);setSites(x=>x.filter(y=>y.id!==s.id))}}}>Delete</button></div>
   </div>)}</div>
   <h2 className="st-h2">Start from a template <small className="mut">{TEMPLATES.length} designs</small></h2>
   <div className="st-tpls">{TEMPLATES.map((t,k)=><Link key={t.name} className="tpl" to={'/studio/new/'+k}><TplThumb k={k}/><span className="tpl-meta"><b>{t.name}</b><small>{t.brand}</small></span></Link>)}</div>
@@ -116,9 +116,10 @@ function Publish({site,user,onClose,onPublished,onUnpublished,onDomain}){
  const [step,setStep]=useState(live?'live':'go'),[busy,setBusy]=useState(false),[er,setEr]=useState(''),[local,setLocal]=useState(false);
  const [mode,setMode]=useState('new'),[nm,setNm]=useState((site.brand||site.name).toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,40)),[tld,setTld]=useState('in'),
   [own,setOwn]=useState(''),[chk,setChk]=useState(null),[name,setName]=useState(user?.displayName||''),[email,setEmail]=useState(user?.email||''),[note,setNote]=useState(''),[st,setSt]=useState({});
- const url=siteLink(site.id);
- const go=async()=>{setBusy(true);setEr('');const r=await publishSite(user,site);setBusy(false);if(!r.ok)return setEr(r.error);setLocal(!!r.local);onPublished();setStep('live')};
- const down=async()=>{if(!confirm('Take this website offline? The link will stop working until you publish again.'))return;setBusy(true);const r=await unpublishSite(user,site.id);setBusy(false);if(!r.ok)return setEr(r.error);onUnpublished();setStep('go')};
+ const [slug,setSlug]=useState(site.slug||toSlug(site.brand||site.name.replace(/ website$/i,''))||site.id),[edit,setEdit]=useState(false),slugEr=slugProblem(slug);
+ const url=siteLink(live?(site.slug||site.id):slug);
+ const go=async()=>{if(slugEr)return setEr(slugEr);setBusy(true);setEr('');const r=await publishSite(user,site,slug);setBusy(false);if(!r.ok)return setEr(r.error);setLocal(!!r.local);setEdit(false);onPublished(r.slug);setStep('live')};
+ const down=async()=>{if(!confirm('Take this website offline? The link will stop working until you publish again.'))return;setBusy(true);const r=await unpublishSite(user,site.slug||site.id);setBusy(false);if(!r.ok)return setEr(r.error);onUnpublished();setStep('go')};
  const domain=mode==='new'?(nm?`${nm}.${tld}`:''):own.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/.*$/,'');
  const check=async()=>{if(!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(nm))return setChk({er:'Use letters, numbers and dashes only.'});setChk({busy:true});const r=await lookup(domain);setChk({r})};
  const okDomain=/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(domain);
@@ -133,14 +134,18 @@ function Publish({site,user,onClose,onPublished,onUnpublished,onDomain}){
   <div className="st-modal-h"><h2 id="pub-h">{title}</h2><IconBtn d={I.x} label="Close" onClick={onClose}/></div>
   {step==='go'&&<div className="st-pb"><p>Publish <b>{site.name}</b> now. It goes live straight away at its own link, which you can send to anyone.</p>
    <ul className="st-check"><li>Check the Phone view first.</li><li>Replace sample text and pictures with your own.</li><li>After publishing, changes go live when you press <b>Update live site</b>.</li></ul>
+   <label className="st-f"><span>Your website link</span><div className="st-dom">{linkPrefix()?<span>{linkPrefix()}</span>:<span>https://</span>}<input value={slug} onChange={e=>setSlug(e.target.value.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'').slice(0,40))} aria-label="Link name" spellCheck={false}/>{SITES_DOMAIN&&<span>.{SITES_DOMAIN}</span>}</div></label>
+   {slugEr?<p className="er">{slugEr}</p>:<p className="st-note">People will open: <b>{siteLink(slug).replace(/^https?:\/\//,'')}</b></p>}
    {er&&<p className="er" role="alert">{er}</p>}
-   <div className="row"><button type="button" className="pill" onClick={go} disabled={busy}>{busy?'Publishing…':'Publish now'}</button><button type="button" className="pill ol" onClick={onClose}>Keep editing</button></div></div>}
+   <div className="row"><button type="button" className="pill" onClick={go} disabled={busy||!!slugEr}>{busy?'Publishing…':'Publish now'}</button><button type="button" className="pill ol" onClick={onClose}>Keep editing</button></div></div>}
   {step==='live'&&<div className="st-pb"><p className="ok st-live"><i/> {site.name} is live. Send this link to anyone:</p>
    <ShareLink url={url} name={site.brand||site.name}/>
+   {edit?<><label className="st-f"><span>Your website link</span><div className="st-dom">{linkPrefix()?<span>{linkPrefix()}</span>:<span>https://</span>}<input value={slug} onChange={e=>setSlug(e.target.value.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'').slice(0,40))} aria-label="Link name" spellCheck={false}/>{SITES_DOMAIN&&<span>.{SITES_DOMAIN}</span>}</div></label>
+   {slugEr?<p className="er">{slugEr}</p>:<p className="st-note">People will open: <b>{siteLink(slug).replace(/^https?:\/\//,'')}</b></p>}</>:<button type="button" className="st-linkbtn" onClick={()=>setEdit(true)}>Change link name</button>}
    {local&&<p className="st-note">Preview mode: this link opens only in this browser. Once Firebase is set up for the site, the link works for everyone.</p>}
    {site.domain&&<p className="st-note">Own domain requested: <b>{site.domain}</b>. We will email you when it is connected.</p>}
    {er&&<p className="er" role="alert">{er}</p>}
-   <div className="row"><button type="button" className="pill" onClick={go} disabled={busy}>{busy?'Updating…':'Update live site'}</button>
+   <div className="row"><button type="button" className="pill" onClick={go} disabled={busy||!!slugEr}>{busy?'Updating…':edit?'Save new link':'Update live site'}</button>
     <button type="button" className="pill ol" onClick={()=>setStep('domain')}>Use my own domain</button>
     <button type="button" className="pill ol st-danger" onClick={down} disabled={busy}>Unpublish</button></div></div>}
   {step==='domain'&&<div className="st-pb"><p>Optional: show this website on a domain like <b>yourbusiness.in</b>. Your free link keeps working.</p>
@@ -245,6 +250,6 @@ export default function Studio(){
    </aside>}
   </div>
   <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile}/>
-  {pub&&<Publish site={site} user={user} onClose={()=>setPub(false)} onPublished={()=>setSite(s=>({...s,status:'published',publishedAt:new Date().toISOString()}))} onUnpublished={()=>setSite(s=>({...s,status:'draft'}))} onDomain={domain=>setSite(s=>({...s,domain}))}/>}
+  {pub&&<Publish site={site} user={user} onClose={()=>setPub(false)} onPublished={slug=>setSite(s=>({...s,slug,status:'published',publishedAt:new Date().toISOString()}))} onUnpublished={()=>setSite(s=>({...s,status:'draft'}))} onDomain={domain=>setSite(s=>({...s,domain}))}/>}
  </div>;
 }
