@@ -75,7 +75,7 @@ export async function publishSite(user,site){
  if(JSON.stringify(data).length>950000)return {ok:false,error:'This website is too large to publish (pictures take too much space). Use fewer or smaller pictures.'};
  if(!cloud(user)){const m=LS.get('qx-pub',{});m[site.id]=data;return LS.set('qx-pub',m)?{ok:true,url:siteLink(site.id),local:true}:{ok:false,error:'Browser storage is full.'}}
  try{await setDoc(doc(db,'published',site.id),data);return {ok:true,url:siteLink(site.id)}}
- catch(e){return {ok:false,error:'Could not publish: '+(e.code||e.message)}}
+ catch(e){return {ok:false,error:e.code==='permission-denied'?'Could not publish: the Firestore rules on the server are out of date. The site owner needs to paste firestore.rules into Firebase console > Firestore > Rules and press Publish.':'Could not publish: '+(e.code||e.message)}}
 }
 export async function unpublishSite(user,id){
  if(!cloud(user)){const m=LS.get('qx-pub',{});delete m[id];LS.set('qx-pub',m);return {ok:true}}
