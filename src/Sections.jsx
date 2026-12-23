@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
-import {CATS,PKGS,pshort,hash,findIn,U,inr} from './data';
+import {CATS,pshort,hash,findIn,U,inr} from './data';
 import {CFG,PRODUCTS_OF_WEEK,DEMO_VIDEOS,DEMO_POSTERS,CAT_IMAGES,PRODUCT_IMAGES,GALLERY,FAQ_IMAGES,HERO_VIDEO,HERO_POSTER,weekOfYear,daysToMonday} from './config';
 import {useI18n} from './i18n';
 import {Reveal,Parallax,WordSlider,useScrollProgress,reduce} from './fx';
@@ -158,20 +158,6 @@ export function Process({head=true}){
 export function TeamWords(){
  const {t}=useI18n();
  return <section className="sec tight"><Reveal className="w teamw"><p>{t('team.l')}</p><h2><WordSlider words={t('team.w')}/></h2></Reveal></section>;
-}
-
-/* ---------------- Packages: only 3 on the home page (no prices). Prices live on /pricing ---------------- */
-export const HOME_PKGS=PKGS.slice(0,3);
-export function PackageCards({prices}){
- const {t}=useI18n();
- return <div className="cards cols3">{HOME_PKGS.map((p,i)=><Reveal key={p[0]} delay={i*90}><div className="card pk"><b>{p[0]}</b><p>{p[2]}</p>{prices&&<div className="pr">{p[1]}</div>}
-   <p><Link className="pill ol sm" to="/contact" state={{cat:'pkg',svc:p[0]}}>{t('pk.get')}</Link></p></div></Reveal>)}</div>;
-}
-export function Packages(){
- const {t}=useI18n();
- return <section id="packages" className="sec"><div className="w"><Head h={t('sec.packages')}/>
-  <PackageCards/>
-  <div className="row ctr" style={{marginTop:28}}><Link className="pill" to="/pricing">{t('pk.viewPricing')}</Link></div></div></section>;
 }
 
 /* ---------------- Pricing calculator (used on the Pricing page) ---------------- */

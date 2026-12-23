@@ -1,21 +1,20 @@
 import {useEffect,useRef,useState} from 'react';
 import {Link,useNavigate,useParams,useLocation,useSearchParams} from 'react-router-dom';
-import {CATS,PKGS,price,isCustom,pshort,hash} from './data';import {CFG,IMG} from './config';import {sendLead} from './backend';import {useAuth,OK,preview} from './auth';
+import {CATS,price,isCustom,pshort,hash} from './data';import {CFG,IMG,SERVICE_VIDEOS,SERVICE_VIDEOS_BY_CAT} from './config';import {sendLead} from './backend';import {useAuth,OK,preview} from './auth';
 import {useI18n} from './i18n';import {Reveal,Parallax,Marquee,Circles,PageProgress} from './fx';import {Art} from './Art';import {DemoPlayer} from './Media';
-import {Hero,ImageRows,ServicesShowcase,Demos,ProductWeek,Domain,Process,TeamWords,Packages,PackageCards,Calculator,FAQ,Cta} from './Sections';
+import {Hero,ImageRows,ServicesShowcase,Demos,ProductWeek,Domain,Process,TeamWords,Calculator,FAQ,Cta} from './Sections';
 export const useTitle=(t,d)=>useEffect(()=>{document.title=t;if(d)document.querySelector('meta[name=description]')?.setAttribute('content',d)},[t,d]);
 export const Card=({to,b,p,x,k,v,blank,cls=''})=><Link className={'card '+cls} to={to} {...(blank?{target:'_blank',rel:'noopener'}:{})}>{k!=null&&<div className="card-art"><Art k={k} v={v}/></div>}<div className="t"><b>{b}</b>{p&&<p>{p}</p>}{x&&<div className="pr">{x}</div>}</div></Link>;
 
 export function Home(){
  useTitle('QYRIXX | Build • Innovate • Grow','QYRIXX digital agency in Chennai: websites, software, mobile apps, UI/UX, AI automation, cloud and digital marketing.');
- return <><Hero/><ImageRows/><ServicesShowcase/><Demos/><ProductWeek/><Domain/><Process/><TeamWords/><Packages/><FAQ/><Cta/></>;
+ return <><Hero/><ImageRows/><ServicesShowcase/><Demos/><ProductWeek/><Domain/><Process/><TeamWords/><FAQ/><Cta/></>;
 }
 
-/* Pricing page: the 3 packages with prices + a calculator. This is the only place prices are shown. */
+/* Pricing page: a calculator. This is the only place prices are shown. */
 export function Pricing(){
- const {t}=useI18n();useTitle('Pricing | QYRIXX','QYRIXX packages and a pricing calculator.');
+ const {t}=useI18n();useTitle('Pricing | QYRIXX','QYRIXX pricing calculator.');
  return <><div className="w ph1"><h1>{t('pr.title')}</h1><p className="lead">{t('pr.sub')}</p></div>
-  <section className="sec" style={{paddingTop:8}}><div className="w"><PackageCards prices/><p className="lead small">{t('pk.note')}</p></div></section>
   <section className="sec soft"><div className="w narrow"><Reveal className="sh"><h2>{t('calc.title')}</h2><p className="lead">{t('calc.sub')}</p></Reveal><Reveal><Calculator/></Reveal></div></section></>;
 }
 
@@ -54,6 +53,7 @@ export function Service({embedded}){
  useTitle(s?`${s.n} | ${c.n} | QYRIXX`:'Not found',s&&`${s.n} from QYRIXX. ${c.b}`);
  if(!s)return <NotFound/>;
  const cu=isCustom(ci,s.n),v=hash(s.slug,6),base=embedded?'/app':'';
+ const pool=SERVICE_VIDEOS_BY_CAT[c.n]?.length?SERVICE_VIDEOS_BY_CAT[c.n]:SERVICE_VIDEOS,o=hash(s.slug,pool.length),vids=[0,1,2,3].map(i=>pool[(o+i)%pool.length]);
  const book=()=>user?dlg.current.showModal():nav('/login',{state:{from:loc.pathname}});
  const send=async e=>{e.preventDefault();const em=(user.email||bm).trim();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return setBs({er:'Enter a valid email address so we can confirm your booking.'});
@@ -66,16 +66,14 @@ export function Service({embedded}){
    <div className="crumb"><Link to={base+'/services'}>{t('nav.services')}</Link> / <Link to={base+'/services/'+c.slug}>{catName(ci)}</Link> / {s.n}</div>
    <h1>{s.n}</h1><p className="lead">{c.b}</p>
       <div className="row ctr"><button className="pill" onClick={book}>{t('svcpage.book')}</button><Link className="pill bl" to="/contact" state={{cat:ci,svc:s.n}}>{cu?t('svcpage.custom'):t('svcpage.quote')}</Link></div>
-   <Parallax speed={.1} className="svp-art"><div className="hv"><Art k={ci} v={v} label={s.n}/></div></Parallax>
+   <Parallax speed={.1} className="svp-art"><div className="hv"><div className="dpw"><DemoPlayer src={vids[0]} t={t}/></div></div></Parallax>
   </div></header>
   <div className="strip" aria-hidden="true"><Marquee speed={60}>{c.items.map(x=><span key={x.slug}>{x.n}</span>)}</Marquee></div>
   <section className="sec"><div className="w"><Reveal className="sh"><h2>{t('svcpage.get')}</h2></Reveal>
    <div className="get">{getList(ci).map((x,i)=><Reveal key={x} dir={i%2?'right':'left'} delay={i*80} className="get-i"><span className="gn">{i+1}</span><p>{x}</p></Reveal>)}</div></div></section>
   <section className="sec soft"><div className="w"><Reveal className="sh"><h2>{t('svcpage.look')}</h2></Reveal>
    <div className="look">
-    <Parallax speed={.14}><Reveal dir="zoom"><Art k={ci} v={(v+1)%6}/></Reveal></Parallax>
-    <Parallax speed={-.05}>{ci===0||ci===4?<div className="dpw"><DemoPlayer v={hash(s.slug,7)} t={t}/></div>:<Reveal dir="zoom" delay={120}><Art k={ci} v={(v+3)%6}/></Reveal>}</Parallax>
-    <Parallax speed={.2}><Reveal dir="zoom" delay={200}><Art k={ci} v={(v+2)%6}/></Reveal></Parallax>
+    {vids.slice(1).map((src,i)=><Parallax key={i} speed={[.14,-.05,.2][i]}><Reveal dir="zoom" delay={i*100}><div className="dpw"><DemoPlayer src={src} t={t}/></div></Reveal></Parallax>)}
    </div></div></section>
   <Process/>
   <section className="sec tight"><div className="w narrow"><Reveal className="box"><b>{t('svcpage.price')}</b><ul><li>{t('svcpage.p1')}</li><li>{t('svcpage.p2')}</li><li>{t('svcpage.p3')}</li></ul></Reveal></div></section>
@@ -113,14 +111,14 @@ export function Contact(){
  const type=state?.type||'enquiry';
  const [v,setV]=useState({name:user?.displayName||'',email:user?.email||'',phone:'',co:'',cat:state?.cat??(type==='support'?7:''),svc:state?.svc??'',bud:BUD[0],tl:TL[0],msg:state?.msg||'',cm:'Email',pp:false,website:''}),[er,setEr]=useState({}),[st,setSt]=useState({});
  const set=k=>e=>setV(o=>({...o,[k]:e.target.type==='checkbox'?e.target.checked:e.target.value,...(k==='cat'?{svc:''}:{})}));
- const svcs=v.cat==='pkg'?PKGS.map(p=>p[0]):v.cat===''?[]:CATS[+v.cat].items.map(s=>s.n);
+ const svcs=v.cat===''?[]:CATS[+v.cat].items.map(s=>s.n);
  const submit=async e=>{e.preventDefault();const E={},t=k=>String(v[k]).trim(),dg=t('phone').replace(/\D/g,'');
   if(!t('name'))E.name='Enter your name.';if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t('email')))E.email='Enter a valid email address.';
   if(t('phone')&&(!/^[+\d][\d\s-]*$/.test(t('phone'))||dg.length<10||dg.length>13))E.phone='Enter a valid phone number (10 digits) or leave it empty.';
   if(v.cat==='')E.cat='Choose a service category.';if(!t('msg'))E.msg='Describe your project.';if(!v.pp)E.pp='Please confirm you have read the Privacy Policy.';
   setEr(E);if(Object.keys(E).length)return;
   setSt({busy:true});
-  const r=await sendLead({type,name:t('name'),email:t('email'),phone:t('phone'),company:t('co'),category:v.cat==='pkg'?'Package':CATS[+v.cat].n,service:v.svc,budget:v.bud,timeline:v.tl,message:t('msg')+(v.cm!=='Email'?`\n\nPreferred contact: ${v.cm}`:''),domain:state?.domain||'',uid:user?.uid||'',website:v.website});
+  const r=await sendLead({type,name:t('name'),email:t('email'),phone:t('phone'),company:t('co'),category:CATS[+v.cat].n,service:v.svc,budget:v.bud,timeline:v.tl,message:t('msg')+(v.cm!=='Email'?`\n\nPreferred contact: ${v.cm}`:''),domain:state?.domain||'',uid:user?.uid||'',website:v.website});
   setSt(r.ok?{done:true}:{er:r.error});if(r.ok)scrollTo({top:0,behavior:'smooth'})};
  const F=({k,l,full,children})=><div className={'f'+(full?' full':'')}><label htmlFor={k}>{l}</label>{children}<span className="er">{er[k]}</span></div>;
  const title=type==='support'?'Get help':type==='domain'?'Set up your domain':'Start a project';
@@ -132,7 +130,7 @@ export function Contact(){
    <F k="email" l="Email address *"><input id="email" type="email" value={v.email} onChange={set('email')} autoComplete="email"/></F>
    <F k="phone" l="Phone number (optional)"><input id="phone" type="tel" value={v.phone} onChange={set('phone')} autoComplete="tel"/></F>
    <F k="co" l="Company / organisation"><input id="co" value={v.co} onChange={set('co')}/></F>
-   <F k="cat" l="Service category *"><select id="cat" value={v.cat} onChange={set('cat')}><option value="">Select a category</option>{CATS.map((c,i)=><option key={c.slug} value={i}>{c.n}</option>)}<option value="pkg">Package</option></select></F>
+   <F k="cat" l="Service category *"><select id="cat" value={v.cat} onChange={set('cat')}><option value="">Select a category</option>{CATS.map((c,i)=><option key={c.slug} value={i}>{c.n}</option>)}</select></F>
    <F k="svc" l="Specific service"><select id="svc" value={v.svc} onChange={set('svc')}><option value="">Not sure / general enquiry</option>{svcs.map(n=><option key={n}>{n}</option>)}</select></F>
    <F k="bud" l="Estimated budget"><select id="bud" value={v.bud} onChange={set('bud')}>{BUD.map(b=><option key={b}>{b}</option>)}</select></F>
    <F k="tl" l="Preferred timeline"><select id="tl" value={v.tl} onChange={set('tl')}>{TL.map(b=><option key={b}>{b}</option>)}</select></F>

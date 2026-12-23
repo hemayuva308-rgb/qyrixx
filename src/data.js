@@ -1,4 +1,4 @@
-/* Prices, services, packages: edit here, then run build.py */
+/* Prices and services: edit here, then run build.py */
 export const U={m:'per month',t:'per task',d:'per design',s:'per session',c:'per campaign',w:'per workflow',p:'per project',v:'per video',k:'per package',a:'per audit',i:'per incident'};
 export const CATS=[
 ['Website Development','Websites and web apps built to your content and goals.','Static Website|6999;Dynamic Website|12999;Business Website|16999;Portfolio Website|4999;Landing Page|3999;Blog Website|7999;E-commerce Website|19999;Custom Web Application|34999;Website Maintenance|1499|m;Website Redesign|5999;Software Development|29999'],
@@ -11,19 +11,6 @@ export const CATS=[
 ['Support & Maintenance','Ongoing fixes, updates and technical support.','Website Bug Fixing|1499|t;Website Maintenance|1999|m;Web Application Maintenance|4999|m;Mobile App Maintenance|5999|m;Software Support|2999|m;Database Maintenance|2999|m;Security Updates|1999|t;Performance Optimization|3999|t;Backup & Recovery Setup|2999;Technical Consultation|1499|s;Feature Enhancement|2999|t;Emergency Support|2999|i'],
 ['Career Services','Resume, portfolio and project help for job seekers and students.','Resume Building|1499;Portfolio Website|4999;LinkedIn Profile Optimization|2999;Career Guidance|1999|s;Project Development|9999;AI Career Assistant Setup|14999']
 ].map(([n,b,l])=>({n,b,items:l.split(';').map(x=>{const [a,p,u]=x.split('|');return{n:a,p:+p,u:u||''}})}));
-export const PKGS=[
-['Website Starter Package','₹6,999–₹12,999','Static or dynamic website. Pages and features set in your proposal.'],
-['Business Website Package','₹16,999–₹29,999','Business website with more pages and features, scoped per proposal.'],
-['E-commerce Starter Package','₹19,999–₹39,999','Online store. Product count, payments and integrations set in your proposal.'],
-['UI/UX Starter Package','₹4,999–₹9,999','Figma design. Screen count decides the price.'],
-['Brand Launch Kit','₹5,999–₹12,999','Brand identity assets. Items included are listed in your proposal.'],
-['Automation Starter Package','₹4,999–₹14,999','Workflow and email/WhatsApp automation. Number of workflows decides the price.'],
-['AI Assistant Starter Package','₹7,999–₹19,999','AI chatbot or assistant. AI API and provider charges are extra.'],
-['Cloud Launch Package','₹4,999–₹12,999','Hosting, domain and cloud setup. Cloud usage billed separately.'],
-['Monthly Website Care','₹2,999–₹5,999/month','Ongoing maintenance. Scope of tasks agreed in writing.'],
-['Digital Growth Package','₹14,999–₹29,999/month','Digital marketing services. Ad budgets are extra.'],
-['Custom Software MVP','Starting at ₹49,999','First version of custom software. Request a custom quote.'],
-['Mobile App MVP','Starting at ₹79,999','First version of a mobile app. Request a custom quote.']];
 export const CUSTOM=/App$|ERP|CRM|Custom|Software Development|RAG|Agent|Procurement/;
 
 export const slug=s=>s.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');

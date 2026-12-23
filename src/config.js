@@ -42,6 +42,12 @@ export const DEMO_VIDEOS=[
  '/assets/videos/video5.mp4#t=0.1',   /* 5 Agency */
  '/assets/videos/intasia.mp4#t=0.1',  /* 6 Portfolio */
  ''];                                 /* 7 School (no video yet, shows picture) */
+/* SERVICE PAGE VIDEOS: real videos shown on every service page (hero + "A look at the result").
+   Each service picks 4 from this list, starting at a different place, so pages do not all look the same.
+   To give a category its own videos, put files in public/assets/videos/ and list them in SERVICE_VIDEOS_BY_CAT
+   (key = category name from src/data.js), e.g. 'AI & Automation':['/assets/videos/ai1.mp4','/assets/videos/ai2.mp4']. */
+export const SERVICE_VIDEOS=['video1','video2','video3','video4','video5','intasia'].map(n=>`/assets/videos/${n}.mp4#t=0.1`);
+export const SERVICE_VIDEOS_BY_CAT={};
 /* Optional picture for a demo card whose video is '' (same order as above), e.g. '/assets/img/school.jpg'.
    Left empty, the card shows the built-in animated demo of that kind of site. */
 export const DEMO_POSTERS=[];
