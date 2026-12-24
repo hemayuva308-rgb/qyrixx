@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {CATS,pshort,hash,findIn,U,inr} from './data';
-import {CFG,PRODUCTS_OF_WEEK,DEMO_VIDEOS,DEMO_POSTERS,CAT_IMAGES,PRODUCT_IMAGES,GALLERY,FAQ_IMAGES,HERO_VIDEO,HERO_POSTER,weekOfYear,daysToMonday} from './config';
+import {CFG,PRODUCTS_OF_WEEK,DEMO_VIDEOS,DEMO_POSTERS,CAT_IMAGES,PRODUCT_IMAGES,PRODUCT_VIDEOS,GALLERY,FAQ_IMAGES,HERO_VIDEO,HERO_POSTER,weekOfYear,daysToMonday} from './config';
 import {useI18n} from './i18n';
 import {Reveal,Parallax,WordSlider,useScrollProgress,reduce} from './fx';
 import {DemoPlayer,Coverflow} from './Media';
@@ -91,22 +91,35 @@ export function Demos(){
 }
 
 /* ---------------- Product of the week (rotates every calendar week), no price ---------------- */
+/* Product of the week: dark band. As you scroll, the product video tilts up to flat,
+   three feature cards fan out over it, and a ring counts down to the next pick. */
 export function ProductWeek(){
- const {t,catName,getList}=useI18n(),idx=weekOfYear()%PRODUCTS_OF_WEEK.length,f=findIn(...PRODUCTS_OF_WEEK[idx]);
+ const {t,catName,getList}=useI18n(),idx=weekOfYear()%PRODUCTS_OF_WEEK.length,f=findIn(...PRODUCTS_OF_WEEK[idx]),ref=useRef(null);
+ useEffect(()=>{const el=ref.current;if(!el)return;if(reduce()){el.style.setProperty('--p',1);return}
+  let raf=0;const upd=()=>{raf=0;const r=el.getBoundingClientRect(),h=innerHeight;el.style.setProperty('--p',Math.max(0,Math.min(1,(h-r.top)/(h*1.1))).toFixed(3))};
+  const on=()=>{if(!raf)raf=requestAnimationFrame(upd)};upd();addEventListener('scroll',on,{passive:true});addEventListener('resize',on);
+  return()=>{removeEventListener('scroll',on);removeEventListener('resize',on);cancelAnimationFrame(raf)}},[]);
  if(!f)return null;
- const {ci,s,c}=f;
- return <section id="product" className="sec"><div className="w"><div className="potw">
-  <Reveal dir="left" className="potw-txt">
-   <span className="badge"><i/>{t('sec.potw')}</span>
-   <h2>{s.n}</h2><p className="by">{t('potw.by')} · {catName(ci)}</p>
-   <p className="lead">{t('potw.d')[idx]||c.b}</p>
-   <ul className="ticks">{getList(ci).slice(0,3).map((x,i)=><li key={x} style={{'--i':i}}>{x}</li>)}</ul>
-   <div className="potw-p"><small>{t('potw.next',{n:daysToMonday()})}</small></div>
-   <div className="row"><button type="button" className="pill" onClick={()=>openChat(s.n)}>{t('potw.ask')}</button>
-    <Link className="pill bl" to={`/services/${c.slug}/${s.slug}`} target="_blank" rel="noopener">{t('potw.view')}</Link></div>
-  </Reveal>
-  <Reveal dir="right" className="potw-art"><Parallax speed={.07}>{PRODUCT_IMAGES[s.n]?<img className="potw-img" src={PRODUCT_IMAGES[s.n]} alt={s.n} loading="lazy"/>:<Art k={ci} name={s.n} tone="brand" label={s.n}/>}</Parallax></Reveal>
- </div></div></section>;
+ const {ci,s,c}=f,days=daysToMonday(),vid=PRODUCT_VIDEOS[s.n],ticks=getList(ci).slice(0,3);
+ return <section id="product" className="pw" ref={ref}><div className="pw-glow" aria-hidden="true"/><div className="w">
+  <div className="pw-head">
+   <span className="pw-badge"><i/>{t('sec.potw')}</span>
+   <h2 className="pw-title">{s.n.split(' ').map((w,i)=><span key={i} style={{'--i':i}}>{w}</span>)}</h2>
+   <p className="pw-by">{t('potw.by')} · {catName(ci)}</p>
+   <p className="pw-lead">{t('potw.d')[idx]||c.b}</p>
+  </div>
+  <div className="pw-stage">
+   <div className="pw-dev">
+    {vid?<video src={`/assets/videos/svc/${vid}.mp4`} poster={`/assets/videos/svc/${vid}.jpg`} muted loop playsInline autoPlay preload="metadata"/>
+     :<Art k={ci} name={s.n} tone="brand" label={s.n}/>}</div>
+   <ul className="pw-cards">{ticks.map((x,i)=><li key={x} style={{'--i':i-1}}><span>{String(i+1).padStart(2,'0')}</span><p>{x}</p></li>)}</ul>
+  </div>
+  <div className="pw-foot">
+   <div className="pw-ring" style={{'--d':days/7}} role="img" aria-label={t('potw.next',{n:days})}><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle className="on" cx="22" cy="22" r="19"/></svg><b>{days}</b><small>{t('potw.next',{n:days})}</small></div>
+   <div className="row"><button type="button" className="pill wh" onClick={()=>openChat(s.n)}>{t('potw.ask')}</button>
+    <Link className="pill pw-ghost" to={`/services/${c.slug}/${s.slug}`}>{t('potw.view')} →</Link></div>
+  </div>
+ </div></section>;
 }
 
 /* ---------------- Domain finder (uses Google's public DNS API from the browser) ---------------- */

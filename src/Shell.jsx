@@ -26,7 +26,7 @@ export function LangSwitch({dark}){
 
 /* ---------- header ---------- */
 function Header(){
- const {t,catName}=useI18n(),[mega,setMega]=useState(false),[nav,setNav]=useState(false),[ac,setAc]=useState(0),{user,logout}=useAuth(),loc=useLocation();
+ const {t,catName}=useI18n(),[mega,setMega]=useState(false),[nav,setNav]=useState(false),[ac,setAc]=useState(0),{user,loading}=useAuth(),loc=useLocation();
  useEffect(()=>{setMega(false);setNav(false)},[loc.pathname,loc.hash]);
  useEffect(()=>{
   const k=e=>e.key==='Escape'&&setMega(false),c=e=>!e.target.closest('.mega')&&!e.target.closest('#sv')&&setMega(false);
@@ -40,11 +40,11 @@ function Header(){
    <div className="hd-c">
    <button className="nv" id="sv" aria-expanded={mega} aria-controls="mega" onClick={()=>setMega(!mega)}>{t('nav.services')} <i className="ch"/></button>
    <NavLink className="nv" to="/app/projects">{t('nav.projects')}</NavLink><NavLink className="nv" to="/app/products">{t('nav.products')}</NavLink>
-   <NavLink className="nv" to="/pricing">{t('nav.pricing')}</NavLink><i className="sep"/><NavLink className="nv" to="/about">{t('nav.about')}</NavLink><Link className="nv" to="/contact">{t('nav.contact')}</Link></div>
+   <NavLink className="nv" to="/pricing">{t('nav.pricing')}</NavLink></div>
    <div className="hd-r">
    <LangSwitch/>
-   {user?<><Link className="login" to="/app">{t('nav.dashboard')}</Link><button className="login" onClick={logout}>{t('nav.logout')}</button></>:<Link className="login" to="/login" state={{from:loc.pathname}}>{t('nav.login')}</Link>}
-   <Link className="pill" to="/contact">{t('nav.start')}</Link></div>
+   <Socials/>
+   {user?<Link className="login" to="/app">{t('nav.dashboard')}</Link>:!loading&&<Link className="login" to="/login" state={{from:loc.pathname}}>{t('nav.login')}</Link>}</div>
    <div className={'mega'+(mega?' open':'')} id="mega"><div className="mg">
     <ul className="mg-cats" aria-label={t('nav.pick')}>{CATS.map((x,k)=><li key={x.slug}>
      <button type="button" className={k===ac?'on':''} aria-pressed={k===ac} onClick={()=>setAc(k)}><span className="n">{String(k+1).padStart(2,'0')}</span><span>{catName(k)}</span><i className="arr" aria-hidden="true"/></button></li>)}</ul>
@@ -58,14 +58,23 @@ function Header(){
   </div></div></header>;
 }
 
+/* X, Instagram and email icons (links in CFG.social and CFG.email in src/config.js) */
+const SOC={
+ X:<path d="M17.8 3h3.1l-6.8 7.8 8 10.2h-6.3l-4.9-6.4L5.3 21H2.2l7.3-8.3L1.8 3h6.4l4.4 5.9L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z" fill="currentColor"/>,
+ Instagram:<g fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r=".6" fill="currentColor"/></g>,
+ Email:<g fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></g>};
+export function Socials({big}){
+ const items=[...Object.entries(CFG.social).filter(([,u])=>u),['Email','mailto:'+CFG.email]];
+ return <span className={'soc'+(big?' big':'')}>{items.map(([k,u])=><a key={k} href={u} {...(k==='Email'?{}:{target:'_blank',rel:'noopener noreferrer'})} aria-label={k==='Email'?'Email '+CFG.email:'QYRIXX on '+k} title={k==='Email'?CFG.email:k}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">{SOC[k]}</svg></a>)}</span>;
+}
+
 function Footer(){
  const {t,catName}=useI18n();
  return <footer><div className="w"><div className="fg">
-  <div><div className="logo"><img src={IMG.logo} alt=""/><span>QYRIXX</span></div><p style={{color:'var(--mut)'}}>{CFG.tagline}. {t('foot.tag')} {CFG.city}.</p></div>
+  <div><div className="logo"><img src={IMG.logo} alt=""/><span>QYRIXX</span></div><p style={{color:'var(--mut)'}}>{CFG.tagline}. {t('foot.tag')} {CFG.city}.</p><Socials big/></div>
   <div><h6>{t('nav.services')}</h6>{CATS.map((c,k)=><Link key={c.slug} to={'/services/'+c.slug}>{catName(k)}</Link>)}</div>
   <div><h6>{t('nav.contact')}</h6><Link to="/contact">{t('hero.start')}</Link><a href={'mailto:'+CFG.email}>{CFG.email}</a>
-   {Object.entries(CFG.social).filter(([,u])=>u).map(([k,u])=><a key={k} href={u} target="_blank" rel="noopener noreferrer">{k}</a>)}
-   <Link to="/privacy">{t('foot.priv')}</Link><Link to="/terms">{t('foot.terms')}</Link></div></div>
+   <Link to="/about">{t('nav.about')}</Link><Link to="/privacy">{t('foot.priv')}</Link><Link to="/terms">{t('foot.terms')}</Link></div></div>
   <ParticleBrand/>
   <p className="cp">© {new Date().getFullYear()} QYRIXX. {t('foot.rights')}</p></div></footer>;
 }
