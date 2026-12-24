@@ -43,7 +43,6 @@ function Header(){
    <NavLink className="nv" to="/pricing">{t('nav.pricing')}</NavLink></div>
    <div className="hd-r">
    <LangSwitch/>
-   <Socials/>
    {user?<Link className="login" to="/app">{t('nav.dashboard')}</Link>:!loading&&<Link className="login" to="/login" state={{from:loc.pathname}}>{t('nav.login')}</Link>}</div>
    <div className={'mega'+(mega?' open':'')} id="mega"><div className="mg">
     <ul className="mg-cats" aria-label={t('nav.pick')}>{CATS.map((x,k)=><li key={x.slug}>
