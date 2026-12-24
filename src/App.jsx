@@ -1,6 +1,9 @@
 import {useEffect} from 'react';
 import {Routes,Route,Navigate,useLocation} from 'react-router-dom';
 import {IMG,PROJECTS,PRODUCTS} from './config';
+import PayPage from './PayPage';
+import {lazy,Suspense} from 'react';
+const LogoMaker=lazy(()=>import('./studio/LogoMaker'));
 import {Home,Services,Category,Service,Login,Contact,Legal,Gallery,NotFound,Pricing,AboutPage} from './Pages';
 import {PRIVACY,TERMS} from './legal';
 import {PublicLayout,Protected} from './Shell';
@@ -25,7 +28,7 @@ export default function App(){
    <Route path="/services" element={<Services/>}/>
    <Route path="/services/:cat" element={<Category/>}/>
    <Route path="/services/:cat/:svc" element={<Service/>}/>
-   <Route path="/pricing" element={<Pricing/>}/><Route path="/about" element={<AboutPage/>}/><Route path="/login" element={<Login/>}/><Route path="/contact" element={<Contact/>}/>
+   <Route path="/pricing" element={<Pricing/>}/><Route path="/about" element={<AboutPage/>}/><Route path="/login" element={<Login/>}/><Route path="/contact" element={<Contact/>}/><Route path="/pay" element={<PayPage/>}/>
    <Route path="/projects" element={<Navigate to="/app/projects" replace/>}/><Route path="/products" element={<Navigate to="/app/products" replace/>}/>
    <Route path="/privacy" element={<Legal title="Privacy Policy (Draft)" html={PRIVACY}/>}/><Route path="/terms" element={<Legal title="Terms & Conditions (Draft)" html={TERMS}/>}/>
    <Route path="*" element={<NotFound/>}/>
@@ -42,6 +45,7 @@ export default function App(){
    <Route path="products" element={<Gallery title={t('dash.products')} items={PRODUCTS} ph={IMG.product} empty={t('dash.prodSoon')}/>}/>
    <Route path="crm" element={<Crm/>}/>
    <Route path="sites" element={<MySites/>}/>
+   <Route path="logo" element={<Suspense fallback={<p className="w ph1">Loading…</p>}><LogoMaker/></Suspense>}/>
   </Route>
  </Routes>;
 }

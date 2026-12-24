@@ -1,0 +1,2 @@
+Fonts in this folder are from Google Fonts via Fontsource and are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org).
+They are used by the Logo & Brand maker to turn text into logo shapes. Logos made with them can be used commercially.

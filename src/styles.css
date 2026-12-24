@@ -886,3 +886,25 @@ footer .soc.big a{display:grid}
 .pw-ghost:hover{background:rgba(255,255,255,.1)!important}
 @media(max-width:760px){.pw-cards{flex-direction:column;align-items:center;margin-top:-40px;gap:10px}.pw-cards li{width:88%;transform:translateY(calc((1 - var(--f))*30px));margin:0}}
 @media(prefers-reduced-motion:reduce){.pw-dev,.pw-cards li,.pw-title span{transform:none;opacity:1;filter:none}}
+
+/* ============ /pay (50% advance) ============ */
+.pay-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,5vw,64px);align-items:start}
+.pay h1{font-size:clamp(34px,5vw,56px);margin:14px 0 10px}
+.pay-steps{list-style:none;padding:0;margin:26px 0;display:grid;gap:14px}
+.pay-steps li{display:flex;gap:14px;align-items:flex-start}.pay-steps b{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#0c0c0c;color:#fff;font-size:14px}
+.pay-steps span{padding-top:5px}
+.pay-trust{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.pay-trust span{padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:600}
+.pay-small{font-size:13px;color:var(--mut)}
+.pay-card{display:grid;gap:14px;padding:clamp(20px,3vw,32px);border:1px solid var(--line);border-radius:24px;background:#fff;box-shadow:0 30px 60px rgba(30,42,85,.1);position:sticky;top:96px}
+.pay-card label{display:grid;gap:6px;font-weight:600;font-size:14px}
+.pay-card input{min-height:46px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-weight:400}
+.pay-card .er{font-style:normal;font-weight:400;font-size:13px;color:#c0262d;min-height:0}
+.pay-amt{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;padding-left:14px}.pay-amt span{font-size:22px;font-weight:700}
+.pay-amt input{border:0!important;font-size:24px!important;font-weight:700!important;width:100%}.pay-amt input[readonly]{background:transparent}
+.pay-due{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:14px;background:linear-gradient(90deg,#eef4ff,#f5f0ff)}
+.pay-due b{font-size:26px}
+.pay-btn{width:100%;justify-content:center;min-height:52px;font-size:16px}
+.pay-ok{max-width:640px;margin:0 auto;text-align:center}.pay-tick{display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;background:#16a34a;color:#fff;font-size:44px;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.pay-id code{background:#f3f4f6;padding:2px 8px;border-radius:6px}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+@media(max-width:860px){.pay-grid{grid-template-columns:1fr}.pay-card{position:static}}

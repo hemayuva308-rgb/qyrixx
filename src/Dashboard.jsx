@@ -33,6 +33,7 @@ function Side({close}){
    </ul></div></div>)}
   <div className="sd-sep"/>
   <NavLink to="/app/sites" className="sd-i" onClick={close}>My websites</NavLink>
+  <NavLink to="/app/logo" className="sd-i" onClick={close}>Logo &amp; brand</NavLink>
   <NavLink to="/app/projects" className="sd-i" onClick={close}>{t('dash.projects')}</NavLink>
   <NavLink to="/app/products" className="sd-i" onClick={close}>{t('dash.products')}</NavLink>
   {isAdmin(user)&&<NavLink to="/app/crm" className="sd-i" onClick={close}>CRM</NavLink>}

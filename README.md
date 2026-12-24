@@ -83,3 +83,31 @@ They are drawn in `tools/media/svc-scenes.js` and rendered with `node tools/medi
 - Pictures: `CAT_IMAGES` (homepage services, `public/assets/services/`), `FAQ_IMAGES` (`public/assets/faq/`), `GALLERY` (sliding rows, `public/assets/img/`). Dashboard posters: `public/assets/posters/`; reels: `public/assets/reels/` (rendered with `node tools/media/render.cjs reels`).
 - Logo: `public/assets/logo.svg`. Founder photo for the About page: `public/assets/about.jpg`.
 - Prices are hidden everywhere except the Pricing page (`/pricing`): packages + calculator (prices come from `src/data.js`).
+
+
+## CRM, online payments and Logo & Brand Studio
+
+**Leads go to the QYRIXX CRM.** Every form on the site (enquiry, booking, domain, support, chat,
+studio publish) posts to `/api/lead`, which forwards it to the CRM (`server/crm.js`). Firestore is
+used only if the CRM is not configured. Set on the website project in Vercel:
+`CRM_URL` (CRM address) and `CRM_INBOUND_KEY` (same value as `INBOUND_SECRET` in the CRM).
+
+**Online payments (Razorpay)** — `server/pay.js`, `api/pay.js`, `src/pay.js`.
+- `/pay` — customers pay the 50% project advance. The CRM lead page makes a ready link
+  (`/pay?total=…&ref=<lead id>`), so the payment lands on that lead.
+- Logo (₹499) and Brand kit (₹1,499) in the Logo & Brand Studio; upgrade costs the difference.
+- The server decides every amount and verifies the Razorpay signature before anything unlocks;
+  verified payments are recorded in the CRM.
+- Vercel variables: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`; optional `PRICE_LOGO`,
+  `PRICE_BRANDKIT` (also update `LOGO_PRICES` in `src/config.js`).
+- Without keys, a demo payment is used on localhost and preview deployments; on production the
+  payment buttons answer "Online payment is being set up".
+
+**Logo & Brand Studio** — `/app/logo` (`src/studio/LogoMaker.jsx`, `logogen.js`).
+Type a business name → 12 logo ideas (12 fonts, 14 colour sets, 20 icons, 4 layouts) → customise →
+preview the brand kit → pay → download a .zip (SVG + PNG; brand kit adds brand guide, business cards,
+social profile and cover). Text is turned into outlines with the OFL fonts in `public/fonts/logo`.
+Unpaid previews are protected (`guard.js`): watermarked canvases only (the clean logo is never in the
+page before payment), hidden when the window loses focus / app switcher opens / screenshot keys are
+pressed, right-click, drag, long-press and printing blocked. Note: no website can fully block
+system screenshots on phones or laptops; the watermark is what makes them useless.

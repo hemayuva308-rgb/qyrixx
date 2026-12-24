@@ -1,14 +1,16 @@
 /* Shared lead handler: used by the Vercel function (api/lead.js) and by the Vite dev server.
-   1) validates the request, 2) saves it in Firestore (collection "leads"), 3) emails the team.
+   1) validates the request, 2) sends it to the QYRIXX CRM (see server/crm.js; when the CRM is not set up
+   it is saved in Firestore "leads" instead), 3) emails the team if Gmail is set up.
    Environment (set in Vercel > Project > Settings > Environment Variables):
      VITE_FIREBASE_API_KEY, VITE_FIREBASE_PROJECT_ID  (already used by the site)
      GMAIL_USER          Gmail address that sends the mail, e.g. qyrixx2026@gmail.com
      GMAIL_APP_PASSWORD  16-character Gmail "App password" (Google Account > Security > App passwords)
      LEAD_NOTIFY_TO      who receives the mail (default qyrixx2026@gmail.com) */
 import nodemailer from 'nodemailer';
+import {crmOn,sendToCrm} from './crm.js';
 
 const TYPES=['enquiry','booking','domain','support','site','chat'];
-const FIELDS={name:120,email:160,phone:20,company:120,category:80,service:120,budget:60,timeline:60,message:4000,domain:120,siteId:80,siteName:120,template:60,date:20,page:200,uid:128};
+const FIELDS={name:120,email:160,phone:20,company:120,category:80,service:120,budget:60,timeline:60,message:4000,domain:120,siteId:80,siteName:120,template:60,date:20,page:200,uid:128,ref:40};
 const NOTIFY_TO=()=>process.env.LEAD_NOTIFY_TO||'qyrixx2026@gmail.com';
 const hits=new Map();/* best-effort limit: 20 requests per IP per 10 minutes (per server instance) */
 const limited=ip=>{const now=Date.now(),a=(hits.get(ip)||[]).filter(t=>now-t<6e5);a.push(now);hits.set(ip,a);return a.length>20};
@@ -62,9 +64,10 @@ export default async function handler(req,res){
  if(c.spam)return send(200,{ok:true});
  if(c.error)return send(400,{ok:false,error:c.error});
  let id=null,stored=false,mailed=false;const problems=[];
- try{id=await saveToFirestore(c.lead);stored=!!id}catch(e){problems.push(e.message)}
+ if(crmOn()){try{id=await sendToCrm(c.lead);stored=!!id}catch(e){problems.push(e.message)}}
+ if(!stored){try{id=await saveToFirestore(c.lead);stored=!!id}catch(e){problems.push(e.message)}}
  try{mailed=await sendMail(c.lead,id)}catch(e){problems.push('mail: '+e.message)}
  if(problems.length)console.error('lead problems',problems);
- if(!stored&&!mailed&&(process.env.VITE_FIREBASE_PROJECT_ID||process.env.GMAIL_USER))return send(502,{ok:false,error:'We could not send your request right now. Please email us instead.'});
+ if(!stored&&!mailed&&(crmOn()||process.env.VITE_FIREBASE_PROJECT_ID||process.env.GMAIL_USER))return send(502,{ok:false,error:'We could not send your request right now. Please email us instead.'});
  send(200,{ok:true,id,stored,mailed});
 }

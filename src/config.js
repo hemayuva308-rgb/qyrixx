@@ -17,6 +17,8 @@ export const PRODUCTS=[];
 /* Product of the week rotates automatically by calendar week through this list: [category name, service name]
    (names must match src/data.js exactly) */
 /* video shown with each Product of the week (from public/assets/videos/svc/) */
+/* Logo & Brand Studio prices in rupees. Keep in sync with PRICE_LOGO / PRICE_BRANDKIT in Vercel (server/pay.js decides the real amount). */
+export const LOGO_PRICES={logo:499,brandkit:1499};
 export const PRODUCT_VIDEOS={'Billing & Invoice Solution':'business-solutions-2','AI Chatbot Development':'ai-and-automation-1','CRM Solution':'business-solutions-1','Food Delivery App':'mobile-app-development-1','E-commerce Website':'website-development-1'};
 export const PRODUCTS_OF_WEEK=[
  ['Business Solutions','Billing & Invoice Solution'],
