@@ -27,12 +27,11 @@ export function Testimonials(){
   const on=()=>{if(!raf)raf=requestAnimationFrame(upd)};upd();addEventListener('scroll',on,{passive:true});addEventListener('resize',on);
   return()=>{removeEventListener('scroll',on);removeEventListener('resize',on);cancelAnimationFrame(raf)}},[]);
  if(!N)return null;
- const R=narrow?1100:1700,STEP=narrow?11:8.6,e=1-Math.pow(1-open,3),step=1.2+(STEP-1.2)*e,pxStep=R*STEP*Math.PI/180;
+ const R=narrow?1000:1500,STEP=narrow?11.5:8.2,e=1-Math.pow(1-open,3),step=1.2+(STEP-1.2)*e,pxStep=R*STEP*Math.PI/180;
  const go=k=>{setFlip(-1);setAct(a=>Math.round(a)+k)};
  const down=ev=>{if(ev.button>0)return;drag.current={x:ev.clientX,a:act,moved:false};};
  const move=ev=>{const d=drag.current;if(!d)return;const dx=ev.clientX-d.x;if(Math.abs(dx)>6&&!d.moved){d.moved=true;setDragging(true);setFlip(-1);ev.currentTarget.setPointerCapture?.(ev.pointerId)}if(d.moved)setAct(d.a-dx/pxStep)};
  const up=()=>{const d=drag.current;drag.current=null;if(d?.moved){setDragging(false);setAct(a=>Math.round(a))}};
- const cur=((Math.round(act)%N)+N)%N;
  return <section id="reviews" className="tw" ref={sec}><div className="w tw-h">
   <span className="tw-k">REAL CLIENTS, REAL WORDS</span>
   <h2><span>{T.t1}</span> {T.t2}</h2>
@@ -59,7 +58,7 @@ export function Testimonials(){
     <span style={{'--h':(i*47)%360}}>{x.img?<img src={x.img} alt=""/>:initials(x.name)}</span></button>})}
   </div>
   <div className="tw-nav"><button type="button" onClick={()=>go(-1)} aria-label="Previous review">←</button>
-   <p aria-live="polite">{cur+1} / {N} · Drag or use the arrows to meet more clients.</p>
+   <p>Drag or use the arrows to meet more clients.</p>
    <button type="button" className="wh" onClick={()=>go(1)} aria-label="Next review">→</button></div>
  </div>
  <div className="w tw-cta"><span>{T.share}</span><Link className="pill wh" to="/contact" state={{msg:'My review of QYRIXX:\n\n'}}>{T.shareB} →</Link></div>
