@@ -91,6 +91,31 @@ export function Demos(){
 }
 
 /* ---------------- Product of the week (rotates every calendar week), no price ---------------- */
+/* Video drawn on a canvas as puzzle pieces: scattered and spinning at first, they fly together while you
+   scroll until the video plays whole. One <video> feeds every piece. */
+function PuzzleVideo({src,poster,label}){
+ const cv=useRef(null),vd=useRef(null);
+ useEffect(()=>{const c=cv.current,v=vd.current;if(!c||!v)return;const x=c.getContext('2d'),COLS=8,ROWS=6;
+  const img=new Image();img.src=poster;
+  let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const tiles=Array.from({length:COLS*ROWS},(_,i)=>({c:i%COLS,r:Math.floor(i/COLS),dx:(r()*2-1),dy:(r()*2-1),rot:(r()*2-1)*1.3,d:r()}));
+  let raf=0,vis=false;const ease=t=>1-Math.pow(1-t,3);
+  const draw=()=>{raf=0;if(!vis)return;
+   const rc=c.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),W=Math.round(rc.width*dpr),H=Math.round(rc.height*dpr);
+   if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+   const src=v.readyState>=2?v:img.complete&&img.naturalWidth?img:null;x.clearRect(0,0,W,H);
+   if(src){const sw=src.videoWidth||src.naturalWidth,sh=src.videoHeight||src.naturalHeight,k=Math.max(W/sw,H/sh),ox=(sw-W/k)/2,oy=(sh-H/k)/2;
+    const p=reduce()?1:Math.max(0,Math.min(1,(innerHeight-rc.top)/(innerHeight*.95))),tw=W/COLS,th=H/ROWS;
+    for(const t of tiles){const e=ease(Math.max(0,Math.min(1,(p-.08-t.d*.3)/.5))),f=1-e;
+     x.save();x.globalAlpha=.15+.85*e;x.translate(t.c*tw+tw/2+t.dx*W*.55*f,t.r*th+th/2+t.dy*H*.7*f);x.rotate(t.rot*f);x.scale(1-.35*f,1-.35*f);
+     x.drawImage(src,ox+t.c*tw/k,oy+t.r*th/k,tw/k,th/k,-tw/2-.5,-th/2-.5,tw+1,th+1);
+     if(f>.02){x.strokeStyle=`rgba(255,255,255,${.6*f})`;x.lineWidth=2*dpr;x.strokeRect(-tw/2,-th/2,tw,th)}x.restore()}}
+   raf=requestAnimationFrame(draw)};
+  const io=new IntersectionObserver(([en])=>{vis=en.isIntersecting;if(vis){v.play().catch(()=>{});if(!raf)raf=requestAnimationFrame(draw)}else v.pause()},{rootMargin:'100px'});
+  io.observe(c);return()=>{io.disconnect();cancelAnimationFrame(raf);v.pause()}},[src,poster]);
+ return <><canvas ref={cv} className="pw-puzzle" role="img" aria-label={label+' demo video'}/><video ref={vd} src={src} muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1} style={{display:'none'}}/></>;
+}
+
 /* Product of the week: dark band. As you scroll, the product video tilts up to flat,
    three feature cards fan out over it, and a ring counts down to the next pick. */
 export function ProductWeek(){
@@ -110,7 +135,7 @@ export function ProductWeek(){
   </div>
   <div className="pw-stage">
    <div className="pw-dev">
-    {vid?<video src={`/assets/videos/svc/${vid}.mp4`} poster={`/assets/videos/svc/${vid}.jpg`} muted loop playsInline autoPlay preload="metadata"/>
+    {vid?<PuzzleVideo src={`/assets/videos/svc/${vid}.mp4`} poster={`/assets/videos/svc/${vid}.jpg`} label={s.n}/>
      :<Art k={ci} name={s.n} tone="brand" label={s.n}/>}</div>
    <ul className="pw-cards">{ticks.map((x,i)=><li key={x} style={{'--i':i-1}}><span>{String(i+1).padStart(2,'0')}</span><p>{x}</p></li>)}</ul>
   </div>

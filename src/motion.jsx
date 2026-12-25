@@ -179,3 +179,15 @@ export function Cursor(){
  return <div className="cur-q" ref={el} aria-hidden="true"><img src="/assets/logo.svg" alt=""/></div>;
 }
 
+
+/* ---------- Flip card: tilts toward the pointer; click / Enter turns it over. front and back are passed in. ---------- */
+export function FlipCard({front,back,className='',label}){
+ const ref=useRef(null),[on,setOn]=useState(false);
+ const move=e=>{if(reduce()||e.pointerType!=='mouse')return;const el=ref.current,r=el.getBoundingClientRect();
+  el.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*22+'deg');el.style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*18+'deg');el.style.setProperty('--gx',(e.clientX-r.left)/r.width*100+'%');el.style.setProperty('--gy',(e.clientY-r.top)/r.height*100+'%')};
+ const leave=()=>{const el=ref.current;el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')};
+ return <div ref={ref} className={'flip '+className+(on?' on':'')} onPointerMove={move} onPointerLeave={leave}
+  onClick={e=>{if(e.target.closest('a,button:not(.flip-btn)'))return;setOn(o=>!o)}} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setOn(o=>!o)}}}
+  role="button" tabIndex={0} aria-pressed={on} aria-label={label}>
+  <div className="flip-in"><div className="flip-f">{front}<i className="flip-gl" aria-hidden="true"/></div><div className="flip-b">{back}<i className="flip-gl" aria-hidden="true"/></div></div></div>;
+}

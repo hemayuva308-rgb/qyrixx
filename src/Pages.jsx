@@ -152,38 +152,45 @@ export function Login(){
 }
 
 const BUD=['Not sure yet','Under ₹10,000','₹10,000–₹25,000','₹25,000–₹50,000','₹50,000–₹1,00,000','Above ₹1,00,000'],TL=['Flexible','Within 2 weeks','1 month','2–3 months','3+ months'];
+/* defined outside the form so inputs keep focus while typing */
+const FieldBox=({k,l,full,children,er})=><div className={'f'+(full?' full':'')+(er?.[k]?' bad':'')}><label htmlFor={k}>{l}</label>{children}<span className="er" role={er?.[k]?'alert':undefined}>{er?.[k]}</span></div>;
 export function Contact(){
  useTitle('Start a project | QYRIXX');const {state}=useLocation(),{user}=useAuth();
  const type=state?.type||'enquiry';
- const [v,setV]=useState({name:user?.displayName||'',email:user?.email||'',phone:'',co:'',cat:state?.cat??(type==='support'?7:''),svc:state?.svc??'',bud:BUD[0],tl:TL[0],msg:state?.msg||'',cm:'Email',pp:false,website:''}),[er,setEr]=useState({}),[st,setSt]=useState({});
+ const [v,setV]=useState({name:user?.displayName||'',email:user?.email||'',phone:'',co:'',cat:state?.cat??(type==='support'?7:''),svc:state?.svc??'',bud:BUD[0],tl:TL[0],msg:state?.msg||'',cm:'Email',pp:false,website:''}),[touched,setTouched]=useState({}),[st,setSt]=useState({});
  const set=k=>e=>setV(o=>({...o,[k]:e.target.type==='checkbox'?e.target.checked:e.target.value,...(k==='cat'?{svc:''}:{})}));
  const svcs=v.cat===''?[]:CATS[+v.cat].items.map(s=>s.n);
- const submit=async e=>{e.preventDefault();const E={},t=k=>String(v[k]).trim(),dg=t('phone').replace(/\D/g,'');
-  if(!t('name'))E.name='Enter your name.';if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t('email')))E.email='Enter a valid email address.';
-  if(t('phone')&&(!/^[+\d][\d\s-]*$/.test(t('phone'))||dg.length<10||dg.length>13))E.phone='Enter a valid phone number (10 digits) or leave it empty.';
-  if(v.cat==='')E.cat='Choose a service category.';if(!t('msg'))E.msg='Describe your project.';if(!v.pp)E.pp='Please confirm you have read the Privacy Policy.';
-  setEr(E);if(Object.keys(E).length)return;
+ const check=x=>{const E={},t=k=>String(x[k]??'').trim(),dg=t('phone').replace(/\D/g,'').replace(/^91(?=\d{10}$)/,'');
+  if(t('name').length<2)E.name='Enter your full name.';
+  if(!t('email'))E.email='Enter your email address.';else if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(t('email')))E.email='This email address is not valid (example: name@gmail.com).';
+  if(!dg)E.phone='Enter your 10-digit mobile number.';else if(!/^[6-9]\d{9}$/.test(dg))E.phone=dg.length!==10?`Mobile number must have 10 digits (you entered ${dg.length}).`:'Enter a valid Indian mobile number (starts with 6, 7, 8 or 9).';
+  if(x.cat==='')E.cat='Choose a service category.';if(t('msg').length<10)E.msg='Describe your project in a few words (at least 10 characters).';if(!x.pp)E.pp='Please confirm you have read the Privacy Policy.';
+  return E};
+ const touch=k=>()=>setTouched(o=>({...o,[k]:true}));
+ const shown=Object.fromEntries(Object.entries(check(v)).filter(([k])=>touched[k]||touched.all));
+ const submit=async e=>{e.preventDefault();const E=check(v),t=k=>String(v[k]).trim();setTouched({all:true});
+  if(Object.keys(E).length){document.getElementById(Object.keys(E)[0])?.focus();return}
   setSt({busy:true});
   const r=await sendLead({type,name:t('name'),email:t('email'),phone:t('phone'),company:t('co'),category:CATS[+v.cat].n,service:v.svc,budget:v.bud,timeline:v.tl,message:t('msg')+(v.cm!=='Email'?`\n\nPreferred contact: ${v.cm}`:''),domain:state?.domain||'',uid:user?.uid||'',website:v.website});
   setSt(r.ok?{done:true}:{er:r.error});if(r.ok)scrollTo({top:0,behavior:'smooth'})};
- const F=({k,l,full,children})=><div className={'f'+(full?' full':'')}><label htmlFor={k}>{l}</label>{children}<span className="er">{er[k]}</span></div>;
+ const F=FieldBox,er=shown;
  const title=type==='support'?'Get help':type==='domain'?'Set up your domain':'Start a project';
  if(st.done)return <div className="w ph1"><h1>Thank you</h1><div className="box sent" role="status"><p className="lead" style={{margin:0}}>We have received your request and will reply to <b>{v.email}</b> with the next steps, usually within one working day.</p></div>
   <div className="row" style={{marginTop:24}}><Link className="pill" to="/">Back to home</Link><button className="pill ol" type="button" onClick={()=>{setSt({});setV(o=>({...o,msg:''}))}}>Send another request</button></div></div>;
  return <div className="w ph1"><h1>{title}</h1><p className="lead">Tell us what you need and we reply by email with a written proposal. Email: <a href={'mailto:'+CFG.email}>{CFG.email}</a> · {CFG.city}</p>
   <form className="fm" onSubmit={submit} noValidate>
-   <F k="name" l="Full name *"><input id="name" value={v.name} onChange={set('name')} autoComplete="name"/></F>
-   <F k="email" l="Email address *"><input id="email" type="email" value={v.email} onChange={set('email')} autoComplete="email"/></F>
-   <F k="phone" l="Phone number (optional)"><input id="phone" type="tel" value={v.phone} onChange={set('phone')} autoComplete="tel"/></F>
-   <F k="co" l="Company / organisation"><input id="co" value={v.co} onChange={set('co')}/></F>
-   <F k="cat" l="Service category *"><select id="cat" value={v.cat} onChange={set('cat')}><option value="">Select a category</option>{CATS.map((c,i)=><option key={c.slug} value={i}>{c.n}</option>)}</select></F>
-   <F k="svc" l="Specific service"><select id="svc" value={v.svc} onChange={set('svc')}><option value="">Not sure / general enquiry</option>{svcs.map(n=><option key={n}>{n}</option>)}</select></F>
-   <F k="bud" l="Estimated budget"><select id="bud" value={v.bud} onChange={set('bud')}>{BUD.map(b=><option key={b}>{b}</option>)}</select></F>
-   <F k="tl" l="Preferred timeline"><select id="tl" value={v.tl} onChange={set('tl')}>{TL.map(b=><option key={b}>{b}</option>)}</select></F>
-   <F k="msg" l="Project description / requirements *" full><textarea id="msg" rows="4" value={v.msg} onChange={set('msg')}/></F>
-   <F k="cm" l="Preferred contact method"><select id="cm" value={v.cm} onChange={set('cm')}><option>Email</option><option>Phone call</option></select></F>
+   <F er={er} k="name" l="Full name *"><input id="name" value={v.name} onChange={set('name')} onBlur={touch('name')} autoComplete="name"/></F>
+   <F er={er} k="email" l="Email address *"><input id="email" type="email" value={v.email} onChange={set('email')} onBlur={touch('email')} autoComplete="email"/></F>
+   <F er={er} k="phone" l="Mobile number *"><input id="phone" type="tel" inputMode="numeric" maxLength={14} placeholder="10-digit mobile number" value={v.phone} onChange={e=>setV(o=>({...o,phone:e.target.value.replace(/[^\d+ ]/g,'')}))} onBlur={touch('phone')} autoComplete="tel"/></F>
+   <F er={er} k="co" l="Company / organisation"><input id="co" value={v.co} onChange={set('co')}/></F>
+   <F er={er} k="cat" l="Service category *"><select id="cat" value={v.cat} onChange={set('cat')} onBlur={touch('cat')}><option value="">Select a category</option>{CATS.map((c,i)=><option key={c.slug} value={i}>{c.n}</option>)}</select></F>
+   <F er={er} k="svc" l="Specific service"><select id="svc" value={v.svc} onChange={set('svc')}><option value="">Not sure / general enquiry</option>{svcs.map(n=><option key={n}>{n}</option>)}</select></F>
+   <F er={er} k="bud" l="Estimated budget"><select id="bud" value={v.bud} onChange={set('bud')}>{BUD.map(b=><option key={b}>{b}</option>)}</select></F>
+   <F er={er} k="tl" l="Preferred timeline"><select id="tl" value={v.tl} onChange={set('tl')}>{TL.map(b=><option key={b}>{b}</option>)}</select></F>
+   <F er={er} k="msg" l="Project description / requirements *" full><textarea id="msg" rows="4" value={v.msg} onChange={set('msg')} onBlur={touch('msg')}/></F>
+   <F er={er} k="cm" l="Preferred contact method"><select id="cm" value={v.cm} onChange={set('cm')}><option>Email</option><option>Phone call</option></select></F>
    <div className="hp" aria-hidden="true"><label htmlFor="website">Website</label><input id="website" tabIndex={-1} autoComplete="off" value={v.website} onChange={set('website')}/></div>
-   <F k="pp" l="" full><label style={{fontWeight:400}}><input id="pp" type="checkbox" style={{width:'auto',minHeight:0}} checked={v.pp} onChange={set('pp')}/> I have read the <Link to="/privacy">Privacy Policy</Link> *</label></F>
+   <F er={er} k="pp" l="" full><label style={{fontWeight:400}}><input id="pp" type="checkbox" style={{width:'auto',minHeight:0}} checked={v.pp} onChange={e=>{set('pp')(e);touch('pp')()}}/> I have read the <Link to="/privacy">Privacy Policy</Link> *</label></F>
    <div className="full"><p className="er" role="alert">{st.er}</p><button className="pill" type="submit" disabled={st.busy}>{st.busy?'Sending…':'Send request'}</button></div></form></div>;
 }
 

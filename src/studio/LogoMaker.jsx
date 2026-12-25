@@ -4,7 +4,7 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {useAuth} from '../auth';
 import {pay} from '../pay';
 import {LOGO_PRICES} from '../config';
-import {FONTS,PALETTES,LAYOUTS,INDUSTRIES,ICON_IDS,ALL_FONT_IDS,loadFonts,makeLogo,makeIcon,brandSheet,suggest,specKey,svgToPng} from './logogen';
+import {FONTS,PALETTES,LAYOUTS,INDUSTRIES,ICON_IDS,ALL_FONT_IDS,loadFonts,makeLogo,makeIcon,brandSheet,merch,MERCH,suggest,specKey,svgToPng} from './logogen';
 import {useScreenGuard,drawGuarded} from './guard';
 import {zip} from './zip';
 import './logo.css';
@@ -63,6 +63,7 @@ export default function LogoMaker(){
     const card=(dark)=>{const l=makeLogo(s,fonts,dark?'white':'color');const k=Math.min(dark?640/l.w:420/l.w,dark?300/l.h:170/l.h);
      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 600" width="1050" height="600"><rect width="1050" height="600" fill="${dark?pal.p:'#fff'}"/><g transform="translate(${dark?(1050-l.w*k)/2:80} ${dark?(600-l.h*k)/2:80}) scale(${k})">${l.svg.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>${dark?'':`<rect x="80" y="420" width="120" height="8" rx="4" fill="${pal.a}"/>`}</svg>`};
     await add('business-card-front',card(true),2100);await add('business-card-back',card(false),2100);
+    for(const [id] of MERCH)files.push({name:`${n}/merch/${id}.png`,data:new Uint8Array(await (await svgToPng(merch(id,s,fonts),1600)).arrayBuffer())});
     files.push({name:`${n}/colours.txt`,data:`Primary ${pal.p}\nDark ${pal.s}\nAccent ${pal.a}\nWhite #FFFFFF\n`});
    }
    const a=document.createElement('a');a.href=URL.createObjectURL(zip(files));a.download=`${n}-${bought?.tier==='brandkit'?'brand-kit':'logo'}.zip`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
@@ -95,12 +96,13 @@ export default function LogoMaker(){
 
   {sel&&<section className="lg-ed">
    <div className="lg-stage">
-    <div className="lg-tabs" role="tablist">{[['logo','Logo'],['dark','On dark'],['kit','Brand kit preview']].map(([k,l])=><button type="button" role="tab" key={k} aria-selected={view===k} className={view===k?'on':''} onClick={()=>setView(k)}>{l}</button>)}</div>
+    <div className="lg-tabs" role="tablist">{[['logo','Logo'],['dark','On dark'],['merch','Merch'],['kit','Brand kit preview']].map(([k,l])=><button type="button" role="tab" key={k} aria-selected={view===k} className={view===k?'on':''} onClick={()=>setView(k)}>{l}</button>)}</div>
+    {view==='merch'?<div className="lg-merch">{MERCH.map(([id,l])=><figure key={id}><Guarded svg={merch(id,sel,fonts)} bg="#eef1f6" mark={bought?.tier!=='brandkit'} label={l}/><figcaption>{l}</figcaption></figure>)}</div>:
     <div className={'lg-big'+(view==='kit'?' kit':'')}>
      {view==='logo'&&<Guarded svg={svgOf(sel)} mark={!bought} label="Selected logo"/>}
      {view==='dark'&&<Guarded svg={makeLogo(sel,fonts,'white').svg} bg={PALETTES[sel.pal].p} mark={!bought} label="Logo on dark background"/>}
      {view==='kit'&&<Guarded svg={brandSheet(sel,fonts)} bg="#f6f7fb" mark={bought?.tier!=='brandkit'} label="Brand kit preview"/>}
-    </div>
+    </div>}
     <button type="button" className="lg-back" onClick={()=>setSel(null)}>← All ideas</button>
    </div>
 
@@ -123,7 +125,7 @@ export default function LogoMaker(){
       <div className="lg-plans">
        <div className="lg-plan"><b>Logo</b><strong>{inr(LOGO_PRICES.logo)}</strong><ul><li>Colour, black &amp; white versions</li><li>SVG (any size) + PNG</li><li>App / profile icon</li><li>Full commercial rights</li></ul>
         <button type="button" className="pill" onClick={()=>buy('logo')} disabled={!!st.busy}>{st.busy==='logo'?'Opening…':'Buy logo'}</button></div>
-       <div className="lg-plan pop"><em>Best value</em><b>Brand kit</b><strong>{inr(LOGO_PRICES.brandkit)}</strong><ul><li>Everything in Logo</li><li>Brand guide sheet</li><li>Business card front &amp; back</li><li>Social profile + cover</li><li>Colour codes &amp; fonts</li></ul>
+       <div className="lg-plan pop"><em>Best value</em><b>Brand kit</b><strong>{inr(LOGO_PRICES.brandkit)}</strong><ul><li>Everything in Logo</li><li>Brand guide sheet</li><li>Business card front &amp; back</li><li>Social profile + cover</li><li>Merch mockups: T-shirt, bag, mug, ID card, cap, laptop, phone, notebook, bottle</li><li>Colour codes &amp; fonts</li></ul>
         <button type="button" className="pill" onClick={()=>buy('brandkit')} disabled={!!st.busy}>{st.busy==='brandkit'?'Opening…':'Buy brand kit'}</button></div>
       </div>
       <p className="lg-note">Secure payment by Razorpay: UPI, cards, net banking. Previews are watermarked; clean files unlock after payment.</p>

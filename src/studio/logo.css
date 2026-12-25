@@ -43,3 +43,7 @@
 .lg-dl{justify-content:center}
 @media(max-width:900px){.lg-form{grid-template-columns:1fr 1fr}.lg-form .pill{grid-column:1/-1;justify-content:center}.lg-ed{grid-template-columns:1fr}.lg-stage{position:static}.lg-plans{grid-template-columns:1fr}.lg-pals{grid-template-columns:repeat(7,1fr)}}
 @media(max-width:520px){.lg-form{grid-template-columns:1fr}.lg-grid{grid-template-columns:1fr 1fr;gap:10px}}
+.lg-merch{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lg-merch figure{margin:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#eef1f6}
+.lg-merch .lg-cv{aspect-ratio:1;height:auto}.lg-merch figcaption{font-size:12px;font-weight:600;padding:6px 10px;background:#fff}
+@media(max-width:520px){.lg-merch{grid-template-columns:1fr 1fr}}

@@ -98,7 +98,15 @@ export const TESTIMONIALS=[
  {name:'Client E',role:'Role',org:'Company name',cat:'Mobile App Development',svc:'Company App',stars:5,q:PH+' Add one more line here if the client wrote more.',hl:'the project'},
  {name:'Client F',role:'Role',org:'Company name',cat:'UI/UX & Branding',svc:'Logo Design',stars:5,q:'Client feedback goes here. Keep it in the client’s own words.',hl:'own words'},
  {name:'Client G',role:'Role',org:'Company name',cat:'Digital Marketing',svc:'SEO Services',stars:5,q:PH,hl:'Replace this text'},
- {name:'Client H',role:'Role',org:'Company name',cat:'Hosting & Cloud',svc:'Website Hosting Setup',stars:5,q:'Client feedback goes here.',hl:'feedback'}];
+ {name:'Client H',role:'Role',org:'Company name',cat:'Hosting & Cloud',svc:'Website Hosting Setup',stars:5,q:'Client feedback goes here.',hl:'feedback'},
+ {name:'Client I',role:'Role',org:'Company name',cat:'Website Development',svc:'Portfolio Website',stars:5,q:PH,hl:'the team'},
+ {name:'Client J',role:'Role',org:'Company name',cat:'Business Solutions',svc:'Billing & Invoice Solution',stars:5,q:'Client feedback goes here. Mention what changed after the project went live.',hl:'went live'},
+ {name:'Client K',role:'Role',org:'Company name',cat:'AI & Automation',svc:'WhatsApp Automation',stars:5,q:PH,hl:'the result'},
+ {name:'Client L',role:'Role',org:'Company name',cat:'UI/UX & Branding',svc:'Brand Identity Kit',stars:5,q:'Short client feedback goes here.',hl:'Short'},
+ {name:'Client M',role:'Role',org:'Company name',cat:'Mobile App Development',svc:'Food Delivery App',stars:5,q:PH,hl:'the project'},
+ {name:'Client N',role:'Role',org:'Company name',cat:'Digital Marketing',svc:'Social Media Marketing',stars:5,q:'Client feedback goes here. Keep it in the client’s own words.',hl:'own words'},
+ {name:'Client O',role:'Role',org:'Company name',cat:'Support & Maintenance',svc:'Website Maintenance',stars:5,q:PH,hl:'Replace this text'},
+ {name:'Client P',role:'Role',org:'Company name',cat:'Website Development',svc:'Landing Page',stars:5,q:'Client feedback goes here.',hl:'feedback'}];
 
 /* ===== ACADEMY (shown on the About page) ===== */
 export const ACADEMY={name:'Never AI Academy',status:'Now starting',

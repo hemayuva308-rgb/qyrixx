@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
+import {FlipCard} from './motion';
 import {Link,NavLink,Outlet,useLocation,useNavigate} from 'react-router-dom';
 import {CATS,find,pshort,hash} from './data';
 import {IMG,DEMO_VIDEOS,REELS,POSTERS} from './config';
@@ -22,6 +23,7 @@ function Side({close}){
  return <nav className="sd" aria-label={t('dash.menu')}>
   <div className="sd-me"><b>{name}</b><span>{t('dash.role')}</span></div>
   <NavLink end to="/app" className="sd-i" onClick={close}>{t('dash.discover')}</NavLink>
+  <NavLink to="/app/logo" className="sd-i sd-new" onClick={close}>Logo &amp; brand <em>New</em></NavLink>
   <div className="sd-sep"/>
   <p className="sd-h">{t('dash.services')}</p>
   <NavLink end to="/app/services" className="sd-i" onClick={close}>{t('dash.viewAll')}</NavLink>
@@ -33,7 +35,6 @@ function Side({close}){
    </ul></div></div>)}
   <div className="sd-sep"/>
   <NavLink to="/app/sites" className="sd-i" onClick={close}>My websites</NavLink>
-  <NavLink to="/app/logo" className="sd-i" onClick={close}>Logo &amp; brand</NavLink>
   <NavLink to="/app/projects" className="sd-i" onClick={close}>{t('dash.projects')}</NavLink>
   <NavLink to="/app/products" className="sd-i" onClick={close}>{t('dash.products')}</NavLink>
   {isAdmin(user)&&<NavLink to="/app/crm" className="sd-i" onClick={close}>CRM</NavLink>}
@@ -95,12 +96,15 @@ export function Discover(){
   <section className="banner"><Circles className="in"/><div className="banner-t"><small>{t('dash.hello',{n:name||'👋'})}</small><h1>{t('dash.bannerT')}</h1><p>{t('dash.bannerS')}</p></div>
    <Link className="pill wh" to="/contact">{t('dash.new')}</Link></section>
   <div className="dsh-in">
+   <Link to="/app/logo" className="lg-promo"><span className="lg-promo-k">New · Logo &amp; Brand Studio</span><b>Make your logo in 30 seconds</b><span>Type your business name. Get logos, a brand kit and merch mockups: T-shirt, bag, mug, ID card and more.</span><em>Try it free →</em></Link>
    <Row title={t('dash.templates')} right={<Link className="dr-l" to="/app/sites">My websites</Link>}>
     <Scroller>{TEMPLATES.map((tp,k)=><Link key={tp.name} className="tpl" to={'/studio/new/'+k} title={'Edit the '+tp.name+' template in the studio'}><TplThumb k={k}/><span className="tpl-meta"><b>{tp.name}</b><small>{tp.brand}</small></span></Link>)}</Scroller></Row>
    <Row title={t('dash.videos')} right={<span className="dr-l">{names.length}</span>}><Reveal dir="zoom"><Videos/></Reveal></Row>
    <Row title={t('dash.reels')}>
     <Scroller>{reels.map((f,i)=><Link key={f.s.slug} to={svcLink(f)} className="reel-l"><Reel ci={f.ci} v={hash(f.s.slug,6)} name={f.s.n} price={pshort(f.s)}/></Link>)}</Scroller></Row>
    <Row title={t('dash.posters')}>
-    <div className="posters">{posters.map((ci,i)=><Reveal key={CATS[ci].slug} dir="zoom" delay={(i%3)*80}><Link to={'/app/services/'+CATS[ci].slug} className="poster-l"><Poster name={CATS[ci].n} v={i} ci={ci}/></Link></Reveal>)}</div></Row>
+    <div className="posters">{posters.map((ci,i)=><Reveal key={CATS[ci].slug} dir="zoom" delay={(i%3)*80}><FlipCard className="poster-flip" label={CATS[ci].n+' poster, press to flip'}
+     front={<Poster name={CATS[ci].n} v={i} ci={ci}/>}
+     back={<><Poster name={CATS[ci].n} v={i} ci={ci}/><Link className="flip-open" to={'/app/services/'+CATS[ci].slug}>Open {CATS[ci].n} →</Link></>}/></Reveal>)}</div></Row>
   </div></>;
 }

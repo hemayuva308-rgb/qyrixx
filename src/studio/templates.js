@@ -103,7 +103,68 @@ export const TEMPLATES=[
   sec('list',{title:'Memberships',items:[{name:'Drop-in class',text:'Any one class',price:'₹500'},{name:'Monthly unlimited',text:'All classes, open gym',price:'₹3,499'},{name:'Personal training',text:'8 sessions with one coach',price:'₹8,000'}]}),
   sec('features',{title:'This week’s classes',items:[{title:'Morning strength',text:'Mon / Wed / Fri · 6:30 am'},{title:'Power yoga',text:'Tue / Thu · 7:00 am & 6:30 pm'},{title:'HIIT 30',text:'Daily · 7:30 pm'}]}),
   sec('testimonial',{quote:'Write what a member said about your classes here.',author:'Member name'}),
-  sec('contact',{title:'Find the studio',text:'Showers, lockers and parking available.',address:'Studio address, City',email:'hello@pulsefit.in',hours:'Mon–Sat, 6 am – 9 pm',cta:'Book a free class'})])];
+  sec('contact',{title:'Find the studio',text:'Showers, lockers and parking available.',address:'Studio address, City',email:'hello@pulsefit.in',hours:'Mon–Sat, 6 am – 9 pm',cta:'Book a free class'})]),
+ T('Salon & spa','Velvet',['#9d174d','#f9a8d4','#fff6f9','#2a0f1c'],'serif',[
+  sec('hero',{kicker:'Hair · Skin · Nails · T. Nagar',title:'Look good, feel better',text:'Trained stylists, hygienic tools and products you can trust. Walk in or book a slot in seconds.',cta:'Book an appointment',cta2:'See services',image:P('glow'),layout:'split'}),
+  sec('list',{title:'Popular services',items:[{name:'Haircut & styling',text:'Wash, cut and blow-dry',price:'₹499'},{name:'Bridal makeup',text:'Trial, HD makeup and draping',price:'₹14,999'},{name:'Hydra facial',text:'Deep cleanse and glow, 60 min',price:'₹2,499'},{name:'Gel manicure',text:'Shape, cuticle care and gel colour',price:'₹899'}]}),
+  sec('features',{title:'Why clients love us',items:[{title:'Hygiene first',text:'Fresh towels and sterilised tools for every client.'},{title:'Senior stylists',text:'Ten-plus years of salon experience.'},{title:'On-time slots',text:'Your appointment starts when it should.'}]}),
+  sec('gallery',{title:'Recent looks',images:[P('glow'),P('skincare'),'','']}),
+  sec('testimonial',{quote:'Write what a happy client said about their visit here.',author:'Client name'}),
+  sec('contact',{title:'Visit the salon',text:'Parking available. Walk-ins welcome when slots are free.',address:'Your salon address, City',email:'book@velvetsalon.in',hours:'Every day, 10 am – 9 pm',cta:'Book now'})]),
+ T('Wedding & events','Mangalam Events',['#b45309','#fcd34d','#fffbf2','#231505'],'serif',[
+  sec('hero',{kicker:'Weddings · Receptions · Corporate events',title:'Your celebration, planned to the last flower',text:'Venues, decor, catering, photography and guest care handled by one team, so your family can enjoy the day.',cta:'Plan my event',cta2:'Our packages',layout:'center'}),
+  sec('features',{title:'What we take care of',items:[{title:'Decor & mandap',text:'Traditional and modern themes, fresh flowers.'},{title:'Catering',text:'Veg and non-veg menus for 100 to 3,000 guests.'},{title:'Guest care',text:'Travel, rooms and welcome desk for out-of-town guests.'}]}),
+  sec('list',{title:'Packages',items:[{name:'Engagement',text:'Decor, sound and photography',price:'From ₹1,50,000'},{name:'Wedding',text:'Full planning, decor and coordination',price:'From ₹6,00,000'},{name:'Corporate event',text:'Venue, stage, AV and hospitality',price:'On request'}]}),
+  sec('gallery',{title:'Moments we made',images:['','','','']}),
+  sec('cta',{title:'Dates fill up fast',text:'Tell us your date and guest count. We reply with ideas and a budget in two days.',cta:'Check availability'})]),
+ T('Hotel & homestay','Hillnest Stays',['#0f766e','#99f6e4','#f3fbf9','#0b1f1d'],'dm',[
+  sec('hero',{kicker:'Kodaikanal · Valley view rooms',title:'Wake up above the clouds',text:'Cosy rooms, home-cooked breakfast and a fireplace for cold evenings. Ten minutes from the lake.',cta:'Check availability',cta2:'See rooms',image:P('house'),layout:'cover'}),
+  sec('list',{title:'Rooms',items:[{name:'Deluxe double',text:'Valley view, queen bed, breakfast',price:'₹3,800 / night'},{name:'Family suite',text:'Two rooms, sit-out, breakfast for 4',price:'₹6,500 / night'},{name:'Cottage',text:'Private garden, fireplace',price:'₹7,900 / night'}]}),
+  sec('features',{title:'Included with every stay',items:[{title:'Breakfast',text:'Fresh South Indian and continental breakfast.'},{title:'Free parking',text:'Covered parking for cars and bikes.'},{title:'Local guide',text:'Day trips planned by our host.'}]}),
+  sec('gallery',{title:'Around the property',images:[P('house'),P('building'),'','']}),
+  sec('contact',{title:'Book your stay',text:'Pay 30% to confirm. Free cancellation up to 7 days before.',address:'Your property address, City',email:'stay@hillnest.in',hours:'Check-in 1 pm · Check-out 11 am',cta:'Book now'})]),
+ T('Tuition centre','BrightPath Academy',['#4338ca','#a5b4fc','#f6f7ff','#14123a'],'poppins',[
+  sec('hero',{kicker:'Classes 6 – 12 · NEET · JEE',title:'Small batches. Big results.',text:'Experienced teachers, weekly tests and personal doubt-clearing so every student keeps up.',cta:'Book a free demo class',cta2:'See courses',image:P('book'),layout:'split'}),
+  sec('list',{title:'Courses',items:[{name:'Class 10 board',text:'Maths, Science · 4 days a week',price:'₹2,500 / month'},{name:'Class 12 PCM',text:'Board + JEE basics',price:'₹4,000 / month'},{name:'NEET crash course',text:'90 days, daily tests',price:'₹24,000'}]}),
+  sec('features',{title:'How we teach',items:[{title:'15 students per batch',text:'Every student gets attention.'},{title:'Weekly tests',text:'Reports shared with parents every Sunday.'},{title:'Online + offline',text:'Missed a class? Watch the recording.'}]}),
+  sec('testimonial',{quote:'Write what a student or parent said about the classes here.',author:'Parent name'}),
+  sec('contact',{title:'Visit the centre',text:'Talk to a teacher and see a class before you join.',address:'Your centre address, City',email:'admissions@brightpath.in',hours:'Mon–Sat, 7 am – 8 pm',cta:'Book a demo'})]),
+ T('Law firm','Raman & Associates',['#1e293b','#c8a24a','#f8f7f4','#0f172a'],'serif',[
+  sec('hero',{kicker:'Advocates · High Court of Madras',title:'Clear legal advice, firmly represented',text:'Civil, property, family and corporate matters. We explain your options in plain language before we act.',cta:'Book a consultation',cta2:'Practice areas',layout:'center'}),
+  sec('features',{title:'Practice areas',items:[{title:'Property & land',text:'Title checks, registration and disputes.'},{title:'Family law',text:'Divorce, custody and succession.'},{title:'Business law',text:'Contracts, company matters and recovery.'}]}),
+  sec('about',{title:'About the firm',text:'Write about the founding advocate: years of practice, courts, and the kind of cases the firm handles.',image:''}),
+  sec('cta',{title:'Have a legal question?',text:'First consultation by phone or in person, with a clear fee estimate.',cta:'Talk to an advocate'}),
+  sec('contact',{title:'Chambers',text:'Meetings by appointment.',address:'Your office address, City',email:'office@ramanlaw.in',hours:'Mon–Sat, 10 am – 7 pm',cta:'Book a consultation'})]),
+ T('Photography studio','Frame Story',['#111111','#f97316','#fafafa','#111111'],'grotesk',[
+  sec('hero',{kicker:'Weddings · Portraits · Products',title:'Photos you will want to keep forever',text:'Natural, candid photography and films for weddings, families and brands across Tamil Nadu.',cta:'Check my date',cta2:'See portfolio',image:P('vases'),layout:'cover'}),
+  sec('gallery',{title:'Portfolio',images:[P('vases'),P('fashion'),P('glow'),'']}),
+  sec('list',{title:'Packages',items:[{name:'Wedding candid',text:'2 photographers, edited album',price:'From ₹75,000'},{name:'Family portrait',text:'1 hour, 25 edited photos',price:'₹6,000'},{name:'Product shoot',text:'Up to 20 products, white background',price:'₹8,500'}]}),
+  sec('testimonial',{quote:'Write what a couple or client said about their photos here.',author:'Client name'}),
+  sec('contact',{title:'Let’s talk about your day',text:'Share your date and city; we reply within a day.',address:'Studio address, City',email:'hello@framestory.in',hours:'By appointment',cta:'Enquire now'})]),
+ T('Dental clinic','SmileCare Dental',['#0284c7','#7dd3fc','#f3fbff','#082f49'],'sora',[
+  sec('hero',{kicker:'Painless dentistry · Velachery',title:'A healthy smile without the fear',text:'Modern equipment, gentle dentists and clear prices for check-ups, cleaning, braces and implants.',cta:'Book a check-up',cta2:'Treatments',layout:'split'}),
+  sec('list',{title:'Treatments',items:[{name:'Check-up & X-ray',text:'Full exam with digital X-ray',price:'₹500'},{name:'Cleaning & polish',text:'Scaling, polishing, 40 min',price:'₹1,200'},{name:'Clear aligners',text:'3D scan and treatment plan',price:'From ₹65,000'},{name:'Dental implant',text:'Single tooth, with crown',price:'From ₹28,000'}]}),
+  sec('features',{title:'Why patients choose us',items:[{title:'Sterilised kits',text:'A sealed kit opened in front of you.'},{title:'EMI available',text:'No-cost EMI for treatments above ₹10,000.'},{title:'Evening slots',text:'Open till 9 pm for working patients.'}]}),
+  sec('cta',{title:'Tooth pain right now?',text:'Same-day emergency appointments available.',cta:'Call now'}),
+  sec('contact',{title:'Visit the clinic',text:'Lift access and parking available.',address:'Your clinic address, City',email:'smile@smilecare.in',hours:'Mon–Sat, 10 am – 9 pm',cta:'Book a check-up'})]),
+ T('Travel agency','Yatra Trails',['#ea580c','#38bdf8','#fff8f2','#1f1206'],'poppins',[
+  sec('hero',{kicker:'Holidays · Pilgrimages · Group tours',title:'Trips planned by people who have been there',text:'Hand-picked hotels, comfortable travel and a 24×7 helpline on every trip.',cta:'Plan my trip',cta2:'See packages',image:P('building'),layout:'cover'}),
+  sec('list',{title:'Popular packages',items:[{name:'Kerala backwaters',text:'4 nights · houseboat stay',price:'₹18,900 / person'},{name:'Char Dham yatra',text:'11 nights · all meals',price:'₹42,500 / person'},{name:'Bali getaway',text:'5 nights · flights included',price:'₹64,000 / person'}]}),
+  sec('features',{title:'Travel without worry',items:[{title:'No hidden costs',text:'Taxes and transfers included in the price.'},{title:'Verified hotels',text:'Every hotel visited by our team.'},{title:'24×7 support',text:'One phone number for the whole trip.'}]}),
+  sec('testimonial',{quote:'Write what a traveller said about their trip here.',author:'Traveller name'}),
+  sec('contact',{title:'Talk to a travel expert',text:'Tell us where and when; we send a plan in 24 hours.',address:'Your office address, City',email:'trips@yatratrails.in',hours:'Every day, 9 am – 9 pm',cta:'Get a quote'})]),
+ T('Jewellery store','Swarna Jewels',['#a16207','#fde68a','#fffcf3','#1f1503'],'serif',[
+  sec('hero',{kicker:'BIS hallmarked gold · Since 1986',title:'Jewellery for every celebration',text:'Temple, antique and everyday gold, diamonds and silver, with transparent making charges.',cta:'See collections',cta2:'Gold rate today',image:P('vases'),layout:'split'}),
+  sec('features',{title:'Shop with confidence',items:[{title:'Hallmarked',text:'Every piece BIS hallmarked with HUID.'},{title:'Lifetime exchange',text:'Full value on gold exchange.'},{title:'Custom designs',text:'Made to order in 21 days.'}]}),
+  sec('list',{title:'Collections',items:[{name:'Bridal sets',text:'Temple and antique necklaces',price:'Visit store'},{name:'Daily wear',text:'Chains, studs and bangles',price:'From ₹8,000'},{name:'Diamonds',text:'Certified solitaires and rings',price:'From ₹22,000'}]}),
+  sec('cta',{title:'Gold savings scheme',text:'Pay monthly for 11 months; we add the 12th instalment.',cta:'Join the scheme'}),
+  sec('contact',{title:'Visit the showroom',text:'Private viewing room for bridal shopping.',address:'Your showroom address, City',email:'care@swarnajewels.in',hours:'Every day, 10 am – 9 pm',cta:'Book a visit'})]),
+ T('Home services','FixRight',['#16a34a','#facc15','#f6fdf8','#0b2213'],'grotesk',[
+  sec('hero',{kicker:'Electrician · Plumber · AC service · Cleaning',title:'Trusted help at home, on time',text:'Verified technicians, upfront prices and 30-day service warranty. Book in one minute.',cta:'Book a service',cta2:'See prices',layout:'center'}),
+  sec('list',{title:'Services & prices',items:[{name:'AC service',text:'Jet wash, gas check',price:'₹599'},{name:'Electrician visit',text:'Fan, light, switch repairs',price:'₹249'},{name:'Plumbing visit',text:'Leaks, taps, blockages',price:'₹299'},{name:'Deep home cleaning',text:'2 BHK, 5 hours, 3 people',price:'₹3,499'}]}),
+  sec('features',{title:'Why FixRight',items:[{title:'Verified pros',text:'ID and background checked.'},{title:'Fixed prices',text:'Know the price before we arrive.'},{title:'30-day warranty',text:'Free re-visit if the problem comes back.'}]}),
+  sec('testimonial',{quote:'Write what a customer said about the service here.',author:'Customer name'}),
+  sec('contact',{title:'Book a technician',text:'Same-day slots in most areas.',address:'Service area: Your city',email:'help@fixright.in',hours:'Every day, 8 am – 8 pm',cta:'Book now'})])];
 
 const rid=()=>Math.random().toString(36).slice(2,9);
 export function siteFromTemplate(k){

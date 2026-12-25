@@ -908,3 +908,51 @@ footer .soc.big a{display:grid}
 .pay-id code{background:#f3f4f6;padding:2px 8px;border-radius:6px}
 @keyframes pop{from{transform:scale(.3);opacity:0}}
 @media(max-width:860px){.pay-grid{grid-template-columns:1fr}.pay-card{position:static}}
+.fm .f.bad input,.fm .f.bad select,.fm .f.bad textarea{border-color:#d92d20;box-shadow:0 0 0 3px rgba(217,45,32,.12)}
+.fm .f .er{color:#d92d20;font-size:13px;min-height:1.2em}
+
+/* flip cards (dashboard posters, testimonials) */
+.flip{--rx:0deg;--ry:0deg;perspective:1100px;cursor:pointer;outline:none;border-radius:18px}
+.flip-in{position:relative;display:grid;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1);transform:rotateX(var(--rx)) rotateY(var(--ry))}
+.flip:hover .flip-in{transition:transform .18s ease-out}
+.flip.on .flip-in{transform:rotateX(var(--rx)) rotateY(calc(180deg + var(--ry)));transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.flip-f,.flip-b{grid-area:1/1;position:relative;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;overflow:hidden}
+.flip-b{transform:rotateY(180deg)}
+.flip-gl{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.35),transparent 55%);opacity:0;transition:opacity .3s}
+.flip:hover .flip-gl{opacity:1}
+.flip:focus-visible{box-shadow:0 0 0 3px #116dff}
+.poster-flip{box-shadow:0 8px 24px rgba(30,42,85,.18)}.poster-flip:hover{box-shadow:0 26px 50px rgba(30,42,85,.3)}
+.flip-open{position:absolute;left:12px;right:12px;bottom:12px;padding:10px 14px;border-radius:999px;background:rgba(12,12,12,.85);color:#fff;font-weight:600;font-size:14px;text-align:center;backdrop-filter:blur(8px)}
+/* logo studio promo on the dashboard */
+.lg-promo{display:grid;gap:6px;margin:0 0 30px;padding:26px 30px;border-radius:24px;color:#fff;background:radial-gradient(60% 120% at 90% 10%,#8b5cf6,transparent 60%),linear-gradient(120deg,#0b1b3f,#116dff);box-shadow:0 20px 50px rgba(17,109,255,.25);transition:transform .3s}
+.lg-promo:hover{transform:translateY(-3px)}.lg-promo-k{font-size:12px;font-weight:700;opacity:.85;letter-spacing:.04em;text-transform:uppercase}
+.lg-promo b{font-size:clamp(22px,3vw,32px)}.lg-promo span{opacity:.9;max-width:60ch}.lg-promo em{font-style:normal;font-weight:700;margin-top:6px}
+.sd-new em{font-style:normal;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:#116dff;color:#fff;margin-left:6px}
+
+/* ============ Testimonials: fanning deck ============ */
+.tf{position:relative;height:280vh;margin:40px 0}
+.tf-stage{position:sticky;top:0;height:100vh;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(70px,9vh,100px) 0 28px}
+.tf-h{text-align:center;padding:0 20px;position:relative;z-index:200}
+.tf-h h2{font-size:clamp(28px,4vw,50px);margin:0 0 8px;letter-spacing:-.02em}.tf-h p{color:var(--mut);margin:0}
+.tf-hint{display:inline-block;padding:2px 10px;border-radius:999px;background:#eef4ff;color:#116dff;font-weight:600;font-size:13px}
+.tf-deck{position:relative}
+.tf-card{position:absolute;left:50%;top:50%;width:min(250px,22vw);transform:translate(-50%,-50%);will-change:transform;transition:filter .3s}
+.tf-card:hover{z-index:300!important;filter:drop-shadow(0 26px 40px rgba(30,42,85,.3))}
+.tf-card .flip-in{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.tf-card:hover .flip:not(.on) .flip-in{transform:rotateX(var(--rx)) rotateY(var(--ry)) scale(1.06)}
+.tf-face{display:flex;flex-direction:column;gap:10px;height:190px;padding:16px 18px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:0 14px 30px rgba(30,42,85,.14);text-align:left}
+.tf-face.blue{background:linear-gradient(150deg,#116dff,#5b4cf0);color:#fff;border:0}.tf-face.dark{background:#0c0c0c;color:#fff;border:0}
+.tf-face.blue small,.tf-face.dark small{color:rgba(255,255,255,.75)}
+.tf-q{margin:0;font-size:14px;line-height:1.45;flex:1;overflow:hidden}
+.tf-face .tm-by{margin-top:auto}.tf-face .tm-av{width:34px;height:34px;font-size:13px}
+.tf-face.back{background:#f8faff;overflow:auto}.tf-face.back .tm-q{font-size:13px;margin:0;flex:1}
+.tf-meta{display:flex;flex-direction:column;gap:6px}.tf-meta small{color:var(--mut)}
+.tf-cta{position:relative;z-index:200;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;opacity:clamp(0,calc(var(--p,0)*3 - 1.6),1)}
+@media(max-width:760px){
+ .tf{height:auto;margin:30px 0}.tf-stage{position:static;height:auto;overflow:visible;display:block;padding:40px 0}
+ .tf-deck{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:24px 20px 30px;-webkit-overflow-scrolling:touch}
+ .tf-card{position:static;flex:none;width:78vw;max-width:300px;transform:none!important;scroll-snap-align:center;animation:tfIn .6s both;animation-delay:calc(var(--i)*60ms)}
+ .tf-cta{opacity:1;margin-top:6px;padding:0 20px}}
+@keyframes tfIn{from{opacity:0;transform:translateY(24px) rotate(-4deg)}}
+.pw-dev{overflow:visible}.pw-puzzle{display:block;width:100%;aspect-ratio:4/3;border-radius:20px}
+.pw-dev:has(.pw-puzzle){background:transparent;border:0;box-shadow:none}
