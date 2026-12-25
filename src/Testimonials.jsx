@@ -23,16 +23,16 @@ export function Testimonials(){
  const [act,setAct]=useState(0),[open,setOpen]=useState(reduce()?1:0),[dragging,setDragging]=useState(false),[flip,setFlip]=useState(-1),[narrow,setNarrow]=useState(false);
  const link=x=>{const ci=CATS.findIndex(c=>c.n===x.cat),s=ci>=0&&CATS[ci].items.find(i=>i.n===x.svc);return ci<0?null:s?`/services/${CATS[ci].slug}/${s.slug}`:`/services/${CATS[ci].slug}`};
  useEffect(()=>{const el=sec.current;if(!el)return;let raf=0;
-  const upd=()=>{raf=0;setNarrow(innerWidth<760);if(reduce())return setOpen(1);const r=el.getBoundingClientRect();setOpen(Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight*.85))))};
+  const upd=()=>{raf=0;setNarrow(innerWidth<760);if(reduce())return setOpen(1);const r=el.getBoundingClientRect();const run=r.height-innerHeight;setOpen(run>0?Math.max(0,Math.min(1,(-r.top)/(run*.8))):1)};
   const on=()=>{if(!raf)raf=requestAnimationFrame(upd)};upd();addEventListener('scroll',on,{passive:true});addEventListener('resize',on);
   return()=>{removeEventListener('scroll',on);removeEventListener('resize',on);cancelAnimationFrame(raf)}},[]);
  if(!N)return null;
- const R=narrow?1000:1500,STEP=narrow?11.5:8.2,e=1-Math.pow(1-open,3),step=1.2+(STEP-1.2)*e,pxStep=R*STEP*Math.PI/180;
+ const R=narrow?1000:1500,STEP=narrow?11.5:8.2,e=open*open*(3-2*open),step=1.2+(STEP-1.2)*e,pxStep=R*STEP*Math.PI/180;
  const go=k=>{setFlip(-1);setAct(a=>Math.round(a)+k)};
  const down=ev=>{if(ev.button>0)return;drag.current={x:ev.clientX,a:act,moved:false};};
  const move=ev=>{const d=drag.current;if(!d)return;const dx=ev.clientX-d.x;if(Math.abs(dx)>6&&!d.moved){d.moved=true;setDragging(true);setFlip(-1);ev.currentTarget.setPointerCapture?.(ev.pointerId)}if(d.moved)setAct(d.a-dx/pxStep)};
  const up=()=>{const d=drag.current;drag.current=null;if(d?.moved){setDragging(false);setAct(a=>Math.round(a))}};
- return <section id="reviews" className="tw" ref={sec}><div className="w tw-h">
+ return <section id="reviews" className={'tw'+(open<1?' opening':'')} ref={sec}><div className="tw-stage"><div className="w tw-h">
   <span className="tw-k">REAL CLIENTS, REAL WORDS</span>
   <h2><span>{T.t1}</span> {T.t2}</h2>
  </div>
@@ -62,5 +62,5 @@ export function Testimonials(){
    <button type="button" className="wh" onClick={()=>go(1)} aria-label="Next review">→</button></div>
  </div>
  <div className="w tw-cta"><span>{T.share}</span><Link className="pill wh" to="/contact" state={{msg:'My review of QYRIXX:\n\n'}}>{T.shareB} →</Link></div>
- </section>;
+ </div></section>;
 }

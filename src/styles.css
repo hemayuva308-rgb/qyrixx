@@ -996,3 +996,15 @@ footer .soc.big a{display:grid}
 .tw-av{background:#0c0c0c;color:#fff;border-color:#e5e7eb}
 .tw-dot span{background:#fff;color:#0c0c0c;border-color:rgba(255,255,255,.6)}
 .tw-dot.act span{background:#0c0c0c;color:#fff}
+
+/* testimonials: pinned while you scroll, cards open out with the scroll */
+.tw{overflow:visible;height:260vh;padding:0;margin:40px 0}
+.tw-stage{position:sticky;top:0;height:100vh;min-height:640px;overflow:hidden;overflow:clip;display:flex;flex-direction:column;justify-content:center;padding:70px 0 20px;box-sizing:border-box}
+.tw-wheel{flex:none}
+.tw.opening .tw-card,.tw.opening .tw-dot,.tw.opening .tw-dial{transition:opacity .4s}
+@media(max-width:760px){.tw{height:230vh}.tw-stage{min-height:600px}}
+@media(prefers-reduced-motion:reduce){.tw{height:auto}.tw-stage{position:static;height:auto}}
+.tw{background:#1e40af}.tw-stage{background:radial-gradient(70% 60% at 50% 100%,#3b82f6 0%,transparent 70%),linear-gradient(180deg,#1d4ed8,#1e40af 60%,#1e3a8a)}
+@media(max-width:760px){.tw-stage{padding:64px 0 16px}.tw-wheel{height:430px;margin-top:8px}.tw-card{top:20px}.tw-dial{top:275px}.tw-nav{top:360px}}
+@media(max-width:760px){.tw-stage{padding:84px 0 12px;justify-content:flex-start}.tw-k{display:none}.tw-h h2{font-size:24px;margin:0}.tw-wheel{height:410px;margin-top:6px}.tw-card{top:24px;width:160px;height:212px;margin-left:-80px}.tw-dial{top:258px}.tw-nav{top:338px}.tw-cta{font-size:14px;gap:10px}}
+@media(max-width:760px){.tw-stage{padding-top:104px}}
